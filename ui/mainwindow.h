@@ -152,6 +152,8 @@ private:
     int icon_status = -1;
     std::shared_ptr<NekoGui::ProxyEntity> running;
     QString traffic_update_cache;
+    bool update_in_progress = false;
+    QString automatic_update_release;
     QTime last_test_time;
     //
     int proxy_last_order = -1;
@@ -195,7 +197,7 @@ private:
 
     static void stop_core_daemon();
 
-    void CheckUpdate();
+    void CheckUpdate(bool automatic = false);
 
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;

@@ -191,7 +191,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->menubar->setVisible(false);
     connect(ui->toolButton_document, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://matsuridayo.github.io/")); });
     connect(ui->toolButton_ads, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://neko-box.pages.dev/喵")); });
-    connect(ui->toolButton_update, &QToolButton::clicked, this, [=] { runOnNewThread([=] { CheckUpdate(); }); });
+    connect(ui->toolButton_update, &QToolButton::clicked, this, [=] { CheckUpdate(); });
     connect(ui->toolButton_url_test, &QToolButton::clicked, this, [=] { speedtest_current_group(1, true); });
 
     // Setup log UI
@@ -526,6 +526,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     };
     connect(TM_auto_update_subsctiption, &QTimer::timeout, this, [&] { UI_update_all_groups(true); });
     TM_auto_update_subsctiption_Reset_Minute(NekoGui::dataStore->sub_auto_update);
+
+#ifndef NKR_NO_GRPC
+    auto startupUpdateTimer = new QTimer(this);
+    startupUpdateTimer->setInterval(1000);
+    connect(startupUpdateTimer, &QTimer::timeout, this, [=] {
+        if (!NekoGui::dataStore->core_running || update_in_progress) return;
+        startupUpdateTimer->stop();
+        startupUpdateTimer->deleteLater();
+        CheckUpdate(true);
+    });
+    startupUpdateTimer->start();
+#endif
 
     if (!NekoGui::dataStore->flag_tray) show();
 }

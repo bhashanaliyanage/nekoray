@@ -17,6 +17,7 @@
 #include <QDialogButtonBox>
 #include <QHostInfo>
 #include <QSet>
+#include <QPointer>
 
 // ext core
 
@@ -564,68 +565,79 @@ void MainWindow::neko_stop(bool crash, bool sem) {
     });
 }
 
-void MainWindow::CheckUpdate() {
-    // on new thread...
+void MainWindow::CheckUpdate(bool automatic) {
 #ifndef NKR_NO_GRPC
-    bool ok;
-    libcore::UpdateReq request;
-    request.set_action(libcore::UpdateAction::Check);
-    request.set_check_pre_release(NekoGui::dataStore->check_include_pre);
-    auto response = NekoGui_rpc::defaultClient->Update(&ok, request);
-    if (!ok) return;
-
-    auto err = response.error();
-    if (!err.empty()) {
-        runOnUiThread([=] {
-            MessageBoxWarning(QObject::tr("Update"), err.c_str());
-        });
-        return;
-    }
-
-    if (response.release_download_url() == nullptr) {
-        runOnUiThread([=] {
-            MessageBoxInfo(QObject::tr("Update"), QObject::tr("No update"));
-        });
-        return;
-    }
-
-    runOnUiThread([=] {
-        auto allow_updater = !NekoGui::dataStore->flag_use_appdata;
-        auto note_pre_release = response.is_pre_release() ? " (Pre-release)" : "";
-        QMessageBox box(QMessageBox::Question, QObject::tr("Update") + note_pre_release,
-                        QObject::tr("Update found: %1\nRelease note:\n%2").arg(response.assets_name().c_str(), response.release_note().c_str()));
-        //
-        QAbstractButton *btn1 = nullptr;
-        if (allow_updater) {
-            btn1 = box.addButton(QObject::tr("Update"), QMessageBox::AcceptRole);
-        }
-        QAbstractButton *btn2 = box.addButton(QObject::tr("Open in browser"), QMessageBox::AcceptRole);
-        box.addButton(QObject::tr("Close"), QMessageBox::RejectRole);
-        box.exec();
-        //
-        if (btn1 == box.clickedButton() && allow_updater) {
-            // Download Update
-            runOnNewThread([=] {
-                bool ok2;
-                libcore::UpdateReq request2;
-                request2.set_action(libcore::UpdateAction::Download);
-                auto response2 = NekoGui_rpc::defaultClient->Update(&ok2, request2);
-                runOnUiThread([=] {
-                    if (response2.error().empty()) {
-                        auto q = QMessageBox::question(nullptr, QObject::tr("Update"),
-                                                       QObject::tr("Update is ready, restart to install?"));
-                        if (q == QMessageBox::StandardButton::Yes) {
-                            this->exit_reason = 1;
-                            on_menu_exit_triggered();
+    // Called on the UI thread. Keep ownership through the dialog and download.
+    if (update_in_progress) return;
+    update_in_progress = true;
+    const bool includePrerelease = NekoGui::dataStore->check_include_pre;
+    const QPointer<MainWindow> window(this);
+    runOnNewThread([window, automatic, includePrerelease] {
+        bool ok = false;
+        libcore::UpdateReq request;
+        request.set_action(libcore::UpdateAction::Check);
+        request.set_check_pre_release(includePrerelease);
+        const auto response = NekoGui_rpc::defaultClient->Update(&ok, request);
+        if (!window) return;
+        QMetaObject::invokeMethod(window.data(), [window, automatic, ok, response] {
+            if (!window) return;
+            if (!ok || !response.error().empty()) {
+                window->update_in_progress = false;
+                if (!automatic) {
+                    MessageBoxWarning(QObject::tr("Update"), ok ? response.error().c_str() : QObject::tr("Could not check for updates."));
+                }
+                return;
+            }
+            if (response.download_url().empty()) {
+                window->update_in_progress = false;
+                if (!automatic) MessageBoxInfo(QObject::tr("Update"), QObject::tr("No update"));
+                return;
+            }
+            const auto releaseUrl = QString::fromStdString(response.release_url());
+            if (automatic && window->automatic_update_release == releaseUrl) {
+                window->update_in_progress = false;
+                return;
+            }
+            window->automatic_update_release = releaseUrl;
+            const bool allowUpdater = !NekoGui::dataStore->flag_use_appdata;
+            const auto notePrerelease = response.is_pre_release() ? " (Pre-release)" : "";
+            QMessageBox box(QMessageBox::Question, QObject::tr("Update") + notePrerelease,
+                            QObject::tr("Update found: %1\nRelease note:\n%2")
+                                .arg(response.assets_name().c_str(), response.release_note().c_str()),
+                            QMessageBox::NoButton, window.data());
+            QAbstractButton *updateButton = nullptr;
+            if (allowUpdater) updateButton = box.addButton(QObject::tr("Update"), QMessageBox::AcceptRole);
+            auto browserButton = box.addButton(QObject::tr("Open in browser"), QMessageBox::AcceptRole);
+            box.addButton(QObject::tr("Close"), QMessageBox::RejectRole);
+            box.exec();
+            if (!window) return;
+            if (allowUpdater && box.clickedButton() == updateButton) {
+                runOnNewThread([window] {
+                    bool downloadOk = false;
+                    libcore::UpdateReq request;
+                    request.set_action(libcore::UpdateAction::Download);
+                    const auto response = NekoGui_rpc::defaultClient->Update(&downloadOk, request);
+                    if (!window) return;
+                    QMetaObject::invokeMethod(window.data(), [window, downloadOk, response] {
+                        if (!window) return;
+                        window->update_in_progress = false;
+                        if (!downloadOk || !response.error().empty()) {
+                            MessageBoxWarning(QObject::tr("Update"), downloadOk ? response.error().c_str() : QObject::tr("Could not download the update."));
+                            return;
                         }
-                    } else {
-                        MessageBoxWarning(QObject::tr("Update"), response2.error().c_str());
-                    }
+                        const auto answer = QMessageBox::question(window.data(), QObject::tr("Update"),
+                                                                 QObject::tr("Update is ready, restart to install?"));
+                        if (window && answer == QMessageBox::Yes) {
+                            window->exit_reason = 1;
+                            window->on_menu_exit_triggered();
+                        }
+                    }, Qt::QueuedConnection);
                 });
-            });
-        } else if (btn2 == box.clickedButton()) {
-            QDesktopServices::openUrl(QUrl(response.release_url().c_str()));
-        }
+            } else {
+                window->update_in_progress = false;
+                if (box.clickedButton() == browserButton) QDesktopServices::openUrl(QUrl(releaseUrl));
+            }
+        }, Qt::QueuedConnection);
     });
 #endif
 }
