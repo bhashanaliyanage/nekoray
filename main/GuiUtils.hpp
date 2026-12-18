@@ -69,8 +69,8 @@
         NekoGui::dataStore->i = -ui->i->text().toInt(); \
     }
 
-#define C_EDIT_JSON_ALLOW_EMPTY(a)                                    \
-    auto editor = new JsonEditor(QString2QJsonObject(CACHE.a), this); \
+#define C_EDIT_JSON_ALLOW_EMPTY(a, parent)                                    \
+    auto editor = new JsonEditor(QString2QJsonObject(CACHE.a), parent); \
     auto result = editor->OpenEditor();                               \
     CACHE.a = QJsonObject2QString(result, true);                      \
     if (result.isEmpty()) CACHE.a = "";                               \

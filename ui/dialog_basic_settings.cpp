@@ -4,7 +4,6 @@
 #include "3rdparty/qv2ray/v2/ui/widgets/editors/w_JsonEditor.hpp"
 #include "fmt/Preset.hpp"
 #include "ui/ThemeManager.hpp"
-#include "ui/Icon.hpp"
 #include "main/GuiUtils.hpp"
 #include "main/NekoGui.hpp"
 
@@ -13,6 +12,8 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QTimer>
+#include <QSaveFile>
+#include <QFormLayout>
 
 class ExtraCoreWidget : public QWidget {
 public:
@@ -56,13 +57,45 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     : QDialog(parent), ui(new Ui::DialogBasicSettings) {
     ui->setupUi(this);
     ADD_ASTERISK(this);
+    ui->label_15->setBuddy(ui->language);
+    ui->label->setBuddy(ui->inbound_address);
+    ui->inbound_socks_port_l->setBuddy(ui->inbound_socks_port);
 
     // Common
 
     ui->log_level->addItems(QStringLiteral("trace debug info warn error fatal panic").split(" "));
     ui->mux_protocol->addItems({"h2mux", "smux", "yamux"});
 
-    refresh_auth();
+    auto options = new QWidget(ui->tabWidget);
+    options->setObjectName("connection_options");
+    auto form = new QFormLayout(options);
+    inboundUsername = new MyLineEdit(options);
+    inboundPassword = new MyLineEdit(options);
+    inboundPassword->setEchoMode(QLineEdit::Password);
+    inboundUsername->setText(NekoGui::dataStore->inbound_auth->username);
+    inboundPassword->setText(NekoGui::dataStore->inbound_auth->password);
+    form->addRow(tr("Inbound username"), inboundUsername);
+    form->addRow(tr("Inbound password"), inboundPassword);
+    underlyingDns = new MyLineEdit(options);
+    underlyingDns->setText(NekoGui::dataStore->core_box_underlying_dns);
+    form->addRow(tr("Override underlying DNS"), underlyingDns);
+    enableClashApi = new QCheckBox(tr("Enable Clash API"), options);
+    enableClashApi->setChecked(NekoGui::dataStore->core_box_clash_api > 0);
+    form->addRow(enableClashApi);
+    clashPort = new MyLineEdit(options);
+    clashPort->setText(Int2String(std::abs(NekoGui::dataStore->core_box_clash_api)));
+    form->addRow(tr("Clash API Listen Port"), clashPort);
+    clashSecret = new MyLineEdit(options);
+    clashSecret->setEchoMode(QLineEdit::Password);
+    clashSecret->setText(NekoGui::dataStore->core_box_clash_api_secret);
+    form->addRow(tr("Clash API Secret"), clashSecret);
+#ifdef Q_OS_WIN
+    proxyFormat = new QComboBox(options);
+    proxyFormat->addItems(Preset::Windows::system_proxy_format);
+    proxyFormat->setCurrentIndex(proxyFormat->findText(NekoGui::dataStore->system_proxy_format));
+    form->addRow(tr("System proxy format"), proxyFormat);
+#endif
+    ui->tabWidget->addTab(options, tr("Connection options"));
 
     D_LOAD_STRING(inbound_address)
     D_LOAD_COMBO_STRING(log_level)
@@ -75,22 +108,8 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     D_LOAD_BOOL(old_share_link_format)
 
     connect(ui->custom_inbound_edit, &QPushButton::clicked, this, [=] {
-        C_EDIT_JSON_ALLOW_EMPTY(custom_inbound)
+        C_EDIT_JSON_ALLOW_EMPTY(custom_inbound, ui->custom_inbound_edit->window())
     });
-
-#ifdef Q_OS_WIN
-    connect(ui->sys_proxy_format, &QPushButton::clicked, this, [=] {
-        bool ok;
-        auto str = QInputDialog::getItem(this, ui->sys_proxy_format->text() + " (Windows)",
-                                         tr("Advanced system proxy settings. Please select a format."),
-                                         Preset::Windows::system_proxy_format,
-                                         Preset::Windows::system_proxy_format.indexOf(NekoGui::dataStore->system_proxy_format),
-                                         false, &ok);
-        if (ok) NekoGui::dataStore->system_proxy_format = str;
-    });
-#else
-    ui->sys_proxy_format->hide();
-#endif
 
     // Style
     ui->connection_statistics_box->setDisabled(true);
@@ -115,11 +134,7 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     }
     //
     ui->language->setCurrentIndex(NekoGui::dataStore->language);
-    connect(ui->language, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, [=](int index) {
-        CACHE.needRestart = true;
-    });
-    //
-    int built_in_len = ui->theme->count();
+    CACHE.builtInThemes = ui->theme->count();
     ui->theme->addItems(QStyleFactory::keys());
     //
     bool ok;
@@ -130,19 +145,6 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
         ui->theme->setCurrentText(NekoGui::dataStore->theme);
     }
     //
-    connect(ui->theme, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, [=](int index) {
-        if (index + 1 <= built_in_len) {
-            themeManager->ApplyTheme(Int2String(index));
-            NekoGui::dataStore->theme = Int2String(index);
-        } else {
-            themeManager->ApplyTheme(ui->theme->currentText());
-            NekoGui::dataStore->theme = ui->theme->currentText();
-        }
-        repaint();
-        mainwindow->repaint();
-        NekoGui::dataStore->Save();
-    });
-
     // Subscription
 
     ui->user_agent->setText(NekoGui::dataStore->user_agent);
@@ -168,7 +170,7 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     //
     connect(ui->extra_core_add, &QPushButton::clicked, this, [=] {
         bool ok;
-        auto s = QInputDialog::getText(nullptr, tr("Add"),
+        auto s = QInputDialog::getText(ui->extra_core_add->window(), tr("Add"),
                                        tr("Please input the core name."),
                                        QLineEdit::Normal, "", &ok)
                      .trimmed();
@@ -179,7 +181,7 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     });
     connect(ui->extra_core_del, &QPushButton::clicked, this, [=] {
         bool ok;
-        auto s = QInputDialog::getItem(nullptr, tr("Delete"),
+        auto s = QInputDialog::getItem(ui->extra_core_del->window(), tr("Delete"),
                                        tr("Please select the core name."),
                                        CACHE.extraCore.keys(), 0, false, &ok);
         if (s.isEmpty() || !ok) return;
@@ -212,7 +214,54 @@ DialogBasicSettings::~DialogBasicSettings() {
     delete ui;
 }
 
+QWidget *DialogBasicSettings::takePage(const QString &name) {
+    auto page = ui->tabWidget->findChild<QWidget *>(name);
+    ui->tabWidget->removeTab(ui->tabWidget->indexOf(page));
+    return page;
+}
+
+bool DialogBasicSettings::validateSettings() {
+    if (!enableClashApi->isChecked() || IsValidPort(clashPort->text().toInt())) return true;
+    QMessageBox::warning(clashPort->window(), tr("Settings"), tr("Enter a Clash API port between 1 and 65535."));
+    return false;
+}
+
 void DialogBasicSettings::accept() {
+    if (!validateSettings()) return;
+    MW_dialog_message(Dialog_DialogBasicSettings, saveSettings().join(","));
+    QDialog::accept();
+}
+
+QStringList DialogBasicSettings::saveSettings() {
+    QStringList changes{"UpdateDataStore"};
+    if (NekoGui::dataStore->language != ui->language->currentIndex()) changes << "NeedRestart";
+    NekoGui::dataStore->inbound_auth->username = inboundUsername->text();
+    NekoGui::dataStore->inbound_auth->password = inboundPassword->text();
+    NekoGui::dataStore->core_box_underlying_dns = underlyingDns->text();
+    NekoGui::dataStore->core_box_clash_api = clashPort->text().toInt() * (enableClashApi->isChecked() ? 1 : -1);
+    NekoGui::dataStore->core_box_clash_api_secret = clashSecret->text();
+#ifdef Q_OS_WIN
+    if (proxyFormat->currentIndex() >= 0) NekoGui::dataStore->system_proxy_format = proxyFormat->currentText();
+#endif
+    const int themeIndex = ui->theme->currentIndex();
+    const auto theme = themeIndex >= 0 && themeIndex < CACHE.builtInThemes
+                           ? Int2String(themeIndex) : ui->theme->currentText();
+    if (themeIndex >= 0 && theme != NekoGui::dataStore->theme) {
+        themeManager->ApplyTheme(theme);
+        NekoGui::dataStore->theme = theme;
+    }
+    if (CACHE.iconChanged) {
+        const auto iconPath = "./" + software_name.toLower() + ".png";
+        bool saved;
+        if (CACHE.iconFile.isEmpty()) {
+            saved = !QFile::exists(iconPath) || QFile::remove(iconPath);
+        } else {
+            QSaveFile file(iconPath);
+            saved = file.open(QIODevice::WriteOnly) && QImage(CACHE.iconFile).save(&file, "PNG") && file.commit();
+        }
+        if (saved) changes << "UpdateIcon";
+        else MessageBoxWarning(tr("Custom icon"), tr("Could not save the icon."));
+    }
     // Common
 
     D_SAVE_STRING(inbound_address)
@@ -285,132 +334,30 @@ void DialogBasicSettings::accept() {
         MW_dialog_message("", "ClearConnectionList");
     }
 
-    QStringList str{"UpdateDataStore"};
-    if (CACHE.needRestart) str << "NeedRestart";
-    MW_dialog_message(Dialog_DialogBasicSettings, str.join(","));
-    QDialog::accept();
+    return changes;
 }
 
 // slots
 
-void DialogBasicSettings::refresh_auth() {
-    ui->inbound_auth->setText({});
-    if (NekoGui::dataStore->inbound_auth->NeedAuth()) {
-        ui->inbound_auth->setIcon(Icon::GetMaterialIcon("lock-outline"));
-    } else {
-        ui->inbound_auth->setIcon(Icon::GetMaterialIcon("lock-open-outline"));
-    }
-}
-
 void DialogBasicSettings::on_set_custom_icon_clicked() {
     auto title = ui->set_custom_icon->text();
-    QString user_icon_path = "./" + software_name.toLower() + ".png";
-    auto c = QMessageBox::question(this, title, tr("Please select a PNG file."),
+    auto parent = ui->set_custom_icon->window();
+    auto c = QMessageBox::question(parent, title, tr("Please select a PNG file."),
                                    tr("Select"), tr("Reset"), tr("Cancel"), 2, 2);
     if (c == 0) {
-        auto fn = QFileDialog::getOpenFileName(this, QObject::tr("Select"), QDir::currentPath(),
+        auto fn = QFileDialog::getOpenFileName(parent, QObject::tr("Select"), QDir::currentPath(),
                                                "*.png", nullptr, QFileDialog::Option::ReadOnly);
+        if (fn.isEmpty()) return;
         QImage img(fn);
         if (img.isNull() || img.height() != img.width()) {
             MessageBoxWarning(title, tr("Please select a valid square image."));
             return;
         }
-        QFile::remove(user_icon_path);
-        QFile::copy(fn, user_icon_path);
+        CACHE.iconFile = fn;
     } else if (c == 1) {
-        QFile::remove(user_icon_path);
+        CACHE.iconFile.clear();
     } else {
         return;
     }
-    MW_dialog_message(Dialog_DialogBasicSettings, "UpdateIcon");
-}
-
-void DialogBasicSettings::on_inbound_auth_clicked() {
-    auto w = new QDialog(this);
-    w->setWindowTitle(tr("Inbound Auth"));
-    auto layout = new QGridLayout;
-    w->setLayout(layout);
-    //
-    auto user_l = new QLabel(tr("Username"));
-    auto pass_l = new QLabel(tr("Password"));
-    auto user = new MyLineEdit;
-    auto pass = new MyLineEdit;
-    user->setText(NekoGui::dataStore->inbound_auth->username);
-    pass->setText(NekoGui::dataStore->inbound_auth->password);
-    //
-    layout->addWidget(user_l, 0, 0);
-    layout->addWidget(user, 0, 1);
-    layout->addWidget(pass_l, 1, 0);
-    layout->addWidget(pass, 1, 1);
-    auto box = new QDialogButtonBox;
-    box->setOrientation(Qt::Horizontal);
-    box->setStandardButtons(QDialogButtonBox::Cancel | QDialogButtonBox::Ok);
-    connect(box, &QDialogButtonBox::accepted, w, [=] {
-        NekoGui::dataStore->inbound_auth->username = user->text();
-        NekoGui::dataStore->inbound_auth->password = pass->text();
-        MW_dialog_message(Dialog_DialogBasicSettings, "UpdateDataStore");
-        w->accept();
-    });
-    connect(box, &QDialogButtonBox::rejected, w, &QDialog::reject);
-    layout->addWidget(box, 2, 1);
-    //
-    w->exec();
-    w->deleteLater();
-    refresh_auth();
-}
-
-void DialogBasicSettings::on_core_settings_clicked() {
-    auto w = new QDialog(this);
-    w->setWindowTitle(software_core_name + " Core Options");
-    auto layout = new QGridLayout;
-    w->setLayout(layout);
-    //
-    auto line = -1;
-    QCheckBox *core_box_enable_clash_api;
-    MyLineEdit *core_box_clash_api;
-    MyLineEdit *core_box_clash_api_secret;
-    MyLineEdit *core_box_underlying_dns;
-    //
-    auto core_box_underlying_dns_l = new QLabel(tr("Override underlying DNS"));
-    core_box_underlying_dns = new MyLineEdit;
-    core_box_underlying_dns->setText(NekoGui::dataStore->core_box_underlying_dns);
-    core_box_underlying_dns->setMinimumWidth(300);
-    layout->addWidget(core_box_underlying_dns_l, ++line, 0);
-    layout->addWidget(core_box_underlying_dns, line, 1);
-    //
-    auto core_box_enable_clash_api_l = new QLabel("Enable Clash API");
-    core_box_enable_clash_api = new QCheckBox;
-    core_box_enable_clash_api->setChecked(NekoGui::dataStore->core_box_clash_api > 0);
-    layout->addWidget(core_box_enable_clash_api_l, ++line, 0);
-    layout->addWidget(core_box_enable_clash_api, line, 1);
-    //
-    auto core_box_clash_api_l = new QLabel("Clash API Listen Port");
-    core_box_clash_api = new MyLineEdit;
-    core_box_clash_api->setText(Int2String(std::abs(NekoGui::dataStore->core_box_clash_api)));
-    layout->addWidget(core_box_clash_api_l, ++line, 0);
-    layout->addWidget(core_box_clash_api, line, 1);
-    //
-    auto core_box_clash_api_secret_l = new QLabel("Clash API Secret");
-    core_box_clash_api_secret = new MyLineEdit;
-    core_box_clash_api_secret->setText(NekoGui::dataStore->core_box_clash_api_secret);
-    layout->addWidget(core_box_clash_api_secret_l, ++line, 0);
-    layout->addWidget(core_box_clash_api_secret, line, 1);
-    //
-    auto box = new QDialogButtonBox;
-    box->setOrientation(Qt::Horizontal);
-    box->setStandardButtons(QDialogButtonBox::Cancel | QDialogButtonBox::Ok);
-    connect(box, &QDialogButtonBox::accepted, w, [=] {
-        NekoGui::dataStore->core_box_underlying_dns = core_box_underlying_dns->text();
-        NekoGui::dataStore->core_box_clash_api = core_box_clash_api->text().toInt() * (core_box_enable_clash_api->isChecked() ? 1 : -1);
-        NekoGui::dataStore->core_box_clash_api_secret = core_box_clash_api_secret->text();
-        MW_dialog_message(Dialog_DialogBasicSettings, "UpdateDataStore");
-        w->accept();
-    });
-    connect(box, &QDialogButtonBox::rejected, w, &QDialog::reject);
-    layout->addWidget(box, ++line, 1);
-    //
-    ADD_ASTERISK(w)
-    w->exec();
-    w->deleteLater();
-    refresh_auth();
+    CACHE.iconChanged = true;
 }

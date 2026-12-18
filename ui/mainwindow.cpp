@@ -52,6 +52,16 @@
 #include <QHBoxLayout>
 #include <QPushButton>
 #include <QTemporaryFile>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QStackedWidget>
+#include <QScrollArea>
+#include <QTabWidget>
+#include <QGroupBox>
+#include <QKeySequenceEdit>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QCheckBox>
 
 void UI_InitMainWindow() {
     mainwindow = new MainWindow;
@@ -186,7 +196,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     // top bar
     ui->toolButton_program->setMenu(ui->menu_program);
-    ui->toolButton_preferences->setMenu(ui->menu_preferences);
+    ui->toolButton_preferences->setText(tr("Settings"));
+    connect(ui->toolButton_preferences, &QToolButton::clicked, this, &MainWindow::on_menu_basic_settings_triggered);
     ui->toolButton_server->setMenu(ui->menu_server);
     ui->menubar->setVisible(false);
     connect(ui->toolButton_document, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://matsuridayo.github.io/")); });
@@ -333,16 +344,20 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     // Misc menu
     connect(ui->menu_open_config_folder, &QAction::triggered, this, [=] { QDesktopServices::openUrl(QUrl::fromLocalFile(QDir::currentPath())); });
-    ui->menu_program_preference->addActions(ui->menu_preferences->actions());
+    ui->menu_basic_settings->setText(tr("Settings"));
+    ui->menu_program->insertAction(ui->menu_program_preference->menuAction(), ui->menu_basic_settings);
+    for (auto action: {ui->actionRemember_last_proxy, ui->actionStart_with_system, ui->actionAllow_LAN}) {
+        ui->menu_program->removeAction(action);
+    }
+    ui->menu_program_preference->addActions({ui->menu_manage_groups, ui->menu_open_config_folder});
+    ui->menu_program_preference->setTitle(tr("Manage"));
+
     connect(ui->menu_add_from_clipboard2, &QAction::triggered, ui->menu_add_from_clipboard, &QAction::trigger);
     connect(ui->actionRestart_Proxy, &QAction::triggered, this, [=] { if (NekoGui::dataStore->started_id>=0) neko_start(NekoGui::dataStore->started_id); });
     connect(ui->actionRestart_Program, &QAction::triggered, this, [=] { MW_dialog_message("", "RestartProgram"); });
     connect(ui->actionShow_window, &QAction::triggered, this, [=] { tray->activated(QSystemTrayIcon::ActivationReason::Trigger); });
     //
     connect(ui->menu_program, &QMenu::aboutToShow, this, [=]() {
-        ui->actionRemember_last_proxy->setChecked(NekoGui::dataStore->remember_enable);
-        ui->actionStart_with_system->setChecked(AutoRun_IsEnabled());
-        ui->actionAllow_LAN->setChecked(QStringList{"::", "0.0.0.0"}.contains(NekoGui::dataStore->inbound_address));
         // active server
         for (const auto &old: ui->menuActive_Server->actions()) {
             ui->menuActive_Server->removeAction(old);
@@ -397,20 +412,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
         }
     });
-    connect(ui->actionRemember_last_proxy, &QAction::triggered, this, [=](bool checked) {
-        NekoGui::dataStore->remember_enable = checked;
-        NekoGui::dataStore->Save();
-    });
-    connect(ui->actionStart_with_system, &QAction::triggered, this, [=](bool checked) {
-        AutoRun_SetEnabled(checked);
-    });
-    connect(ui->actionAllow_LAN, &QAction::triggered, this, [=](bool checked) {
-        NekoGui::dataStore->inbound_address = checked ? "::" : "127.0.0.1";
-        MW_dialog_message("", "UpdateDataStore");
-    });
-    //
     connect(ui->checkBox_VPN, &QCheckBox::clicked, this, [=](bool checked) { neko_set_spmode_vpn(checked); });
     connect(ui->checkBox_SystemProxy, &QCheckBox::clicked, this, [=](bool checked) { neko_set_spmode_system_proxy(checked); });
+    for (auto control: {ui->checkBox_VPN, ui->checkBox_SystemProxy}) {
+        auto settings = new QAction(tr("Settings"), control);
+        connect(settings, &QAction::triggered, this, [=] { showSettings(1, control == ui->checkBox_VPN ? 1 : 0); });
+        control->addAction(settings);
+        control->setContextMenuPolicy(Qt::ActionsContextMenu);
+    }
     connect(ui->menu_spmode, &QMenu::aboutToShow, this, [=]() {
         ui->menu_spmode_disabled->setChecked(!(NekoGui::dataStore->spmode_system_proxy || NekoGui::dataStore->spmode_vpn));
         ui->menu_spmode_system_proxy->setChecked(NekoGui::dataStore->spmode_system_proxy);
@@ -504,9 +513,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         if (NekoGui::dataStore->remember_spmode.contains("system_proxy")) {
             neko_set_spmode_system_proxy(true, false);
         }
-        if (NekoGui::dataStore->remember_spmode.contains("vpn") || NekoGui::dataStore->flag_restart_tun_on) {
-            neko_set_spmode_vpn(true, false);
-        }
+    }
+    if (NekoGui::dataStore->remember_spmode.contains("vpn") || NekoGui::dataStore->flag_restart_tun_on) {
+        neko_set_spmode_vpn(true, NekoGui::dataStore->flag_restart_tun_on);
     }
 
     connect(qApp, &QGuiApplication::commitDataRequest, this, &MainWindow::on_commitDataRequest);
@@ -624,7 +633,7 @@ void MainWindow::dialog_message_impl(const QString &sender, const QString &info)
     }
     if (info.contains("UpdateDataStore")) {
         auto suggestRestartProxy = NekoGui::dataStore->Save();
-        if (info.contains("RouteChanged")) {
+        if (info.contains("RouteChanged") || info.contains("SettingsChanged")) {
             suggestRestartProxy = true;
         }
         if (info.contains("NeedRestart")) {
@@ -705,8 +714,248 @@ inline bool dialog_is_using = false;
     });                                             \
     dialog->show();
 
+void MainWindow::showSettings(int section, int tab) {
+    if (dialog_is_using) return;
+    dialog_is_using = true;
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Settings"));
+    dialog.resize(960, 670);
+    auto layout = new QVBoxLayout(&dialog);
+    auto search = new QLineEdit(&dialog);
+    search->setPlaceholderText(tr("Search settings"));
+    search->setAccessibleName(tr("Search settings"));
+    layout->addWidget(search);
+
+    auto body = new QHBoxLayout;
+    auto categories = new QListWidget(&dialog);
+    categories->setAccessibleName(tr("Settings categories"));
+    categories->setMaximumWidth(180);
+    auto pages = new QStackedWidget(&dialog);
+    body->addWidget(categories);
+    body->addWidget(pages, 1);
+    layout->addLayout(body, 1);
+
+    auto addSection = [&](const QString &title) {
+        categories->addItem(title);
+        auto tabs = new QTabWidget;
+        pages->addWidget(tabs);
+        return tabs;
+    };
+    auto addPage = [](QTabWidget *tabs, QWidget *content, const QString &title, bool compact = true) {
+        auto scroll = new QScrollArea;
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        auto form = new QWidget;
+        auto formLayout = new QVBoxLayout(form);
+        formLayout->setContentsMargins(0, 0, 0, 0);
+        formLayout->addWidget(content);
+        if (compact) formLayout->addStretch();
+        scroll->setWidget(form);
+        tabs->addTab(scroll, title);
+        content->show();
+    };
+    auto embed = [](QDialog *editor) {
+        editor->findChild<QDialogButtonBox *>("buttonBox")->hide();
+        auto panel = new QWidget;
+        panel->setLayout(editor->layout());
+        return panel;
+    };
+
+    auto basic = new DialogBasicSettings(&dialog);
+    auto tun = new DialogVPNSettings(&dialog);
+    auto routes = new DialogManageRoutes(&dialog);
+    auto shortcuts = new DialogHotkey(&dialog);
+
+    auto general = addSection(tr("General"));
+    auto appearance = basic->takePage("tab_2");
+    addPage(general, appearance, tr("Application"));
+    auto startWithSystem = new QCheckBox(tr("Start with system"), appearance);
+    startWithSystem->setChecked(AutoRun_IsEnabled());
+    appearance->layout()->addWidget(startWithSystem);
+    addPage(general, basic->takePage("tab_3"), tr("Subscriptions"));
+
+    auto connection = addSection(tr("Connection"));
+    auto local = basic->takePage("tab_1");
+    addPage(connection, local, tr("Local connection"));
+    auto remember = new QCheckBox(tr("Remember last profile"), local);
+    remember->setChecked(NekoGui::dataStore->remember_enable);
+    auto allowLan = new QCheckBox(tr("Allow LAN"), local);
+    auto listenAddress = local->findChild<QLineEdit *>("inbound_address");
+    auto updateLan = [=](const QString &address) {
+        allowLan->setChecked(address == "::" || address == "0.0.0.0");
+    };
+    updateLan(listenAddress->text());
+    connect(listenAddress, &QLineEdit::textChanged, allowLan, updateLan);
+    connect(allowLan, &QCheckBox::clicked, listenAddress, [=](bool enabled) {
+        listenAddress->setText(enabled ? "::" : "127.0.0.1");
+    });
+    auto systemProxy = new QCheckBox(tr("System Proxy"), local);
+    systemProxy->setChecked(NekoGui::dataStore->spmode_system_proxy);
+    connect(ui->checkBox_SystemProxy, &QCheckBox::toggled, systemProxy, &QCheckBox::setChecked);
+    auto tunMode = new QCheckBox(tr("TUN Mode"), tun);
+    tunMode->setChecked(NekoGui::dataStore->spmode_vpn);
+    connect(ui->checkBox_VPN, &QCheckBox::toggled, tunMode, &QCheckBox::setChecked);
+    static_cast<QBoxLayout *>(local->layout())->insertWidget(0, remember);
+    static_cast<QBoxLayout *>(local->layout())->insertWidget(1, systemProxy);
+    tun->layout()->addWidget(tunMode);
+    static_cast<QBoxLayout *>(local->layout())->insertWidget(2, allowLan);
+    addPage(connection, embed(tun), tr("TUN"));
+    addPage(connection, basic->takePage("connection_options"), tr("Authentication & API"));
+    addPage(connection, basic->takePage("tab_4"), tr("Core"));
+    addPage(connection, basic->takePage("tab_6"), tr("Extra cores"));
+
+    auto routing = addSection(tr("DNS & Routing"));
+    addPage(routing, embed(routes), routes->windowTitle(), false);
+    connect(routes, &QWidget::windowTitleChanged, routing, [=](const QString &title) { routing->setTabText(0, title); });
+    auto security = basic->takePage("tab_5");
+    auto insecure = security->findChild<QCheckBox *>("skip_cert");
+    insecure->setText(tr("Allow insecure TLS globally"));
+    insecure->setToolTip(tr("Skip certificate verification for profiles that use the global TLS settings."));
+    addPage(addSection(tr("Security")), security, tr("TLS"));
+    addPage(addSection(tr("Shortcuts")), embed(shortcuts), tr("Keyboard shortcuts"));
+
+    struct SearchEntry {
+        QString text;
+        int section;
+        QWidget *widget;
+    };
+    QList<SearchEntry> entries;
+    for (int i = 0; i < categories->count(); ++i) {
+        const auto category = categories->item(i)->text();
+        entries.append({category, i, nullptr});
+        const auto page = pages->widget(i);
+        for (auto widget: page->findChildren<QWidget *>()) {
+            QString label;
+            if (auto button = qobject_cast<QAbstractButton *>(widget)) label = button->text();
+            else if (auto text = qobject_cast<QLabel *>(widget)) label = text->text();
+            else if (auto group = qobject_cast<QGroupBox *>(widget)) label = group->title();
+            if (label.trimmed().isEmpty() || label.contains('<') || label.contains('\n')) continue;
+            label.remove('&');
+            bool hidden = false;
+            for (auto ancestor = widget; ancestor && ancestor != page; ancestor = ancestor->parentWidget()) {
+                // Inactive tabs are hidden by QStackedWidget and still belong in search.
+                if (ancestor->isHidden() && !qobject_cast<QStackedWidget *>(ancestor->parentWidget())) {
+                    hidden = true;
+                    break;
+                }
+            }
+            if (!hidden) entries.append({label, i, widget});
+        }
+    }
+
+    auto results = new QListWidget(&dialog);
+    results->setAccessibleName(tr("Settings search results"));
+    pages->addWidget(results);
+    connect(categories, &QListWidget::currentRowChanged, &dialog, [=](int row) {
+        if (row < 0) return;
+        search->clear();
+        pages->setCurrentIndex(row);
+    });
+    connect(categories, &QListWidget::itemClicked, &dialog, [=] { search->clear(); });
+    connect(search, &QLineEdit::textChanged, &dialog, [=](const QString &value) {
+        const auto query = value.simplified();
+        if (query.isEmpty()) {
+            pages->setCurrentIndex(categories->currentRow());
+            return;
+        }
+        pages->setCurrentWidget(results);
+        results->clear();
+        for (int i = 0; i < entries.size(); ++i) {
+            const auto &entry = entries.at(i);
+            if (!entry.text.contains(query, Qt::CaseInsensitive)) continue;
+            const auto category = categories->item(entry.section)->text();
+            auto item = new QListWidgetItem(entry.widget ? category + " / " + entry.text : category, results);
+            item->setData(Qt::UserRole, i);
+        }
+        if (results->count() == 0) {
+            auto item = new QListWidgetItem(tr("No settings match your search."), results);
+            item->setFlags(Qt::NoItemFlags);
+        } else {
+            results->setCurrentRow(0);
+        }
+    });
+    auto openResult = [=](QListWidgetItem *item) {
+        if (!item || !item->data(Qt::UserRole).isValid()) return;
+        const auto entry = entries.at(item->data(Qt::UserRole).toInt());
+        search->clear();
+        categories->setCurrentRow(entry.section);
+        if (!entry.widget) return;
+        for (auto parent = entry.widget; parent; parent = parent->parentWidget()) {
+            if (auto tabs = qobject_cast<QTabWidget *>(parent)) {
+                for (int i = 0; i < tabs->count(); ++i) {
+                    const auto page = tabs->widget(i);
+                    if (page == entry.widget || page->isAncestorOf(entry.widget)) tabs->setCurrentIndex(i);
+                }
+            }
+        }
+        auto target = entry.widget;
+        if (auto label = qobject_cast<QLabel *>(target); label && label->buddy()) target = label->buddy();
+        if (target->focusPolicy() != Qt::NoFocus) target->setFocus();
+        else {
+            auto next = target->nextInFocusChain();
+            if (qobject_cast<QLineEdit *>(next) || qobject_cast<QComboBox *>(next) ||
+                qobject_cast<QKeySequenceEdit *>(next)) next->setFocus();
+        }
+        for (auto parent = entry.widget->parentWidget(); parent; parent = parent->parentWidget()) {
+            if (auto scroll = qobject_cast<QScrollArea *>(parent)) scroll->ensureWidgetVisible(entry.widget);
+        }
+    };
+    connect(results, &QListWidget::itemActivated, &dialog, openResult);
+    connect(results, &QListWidget::itemClicked, &dialog, openResult);
+    for (const auto key: {Qt::Key_Return, Qt::Key_Enter}) {
+        auto submitSearch = new QShortcut(QKeySequence(key), search);
+        submitSearch->setContext(Qt::WidgetShortcut);
+        connect(submitSearch, &QShortcut::activated, &dialog, [=] {
+            if (pages->currentWidget() == results) openResult(results->currentItem());
+        });
+    }
+
+    categories->setCurrentRow(section);
+    static_cast<QTabWidget *>(pages->widget(section))->setCurrentIndex(tab);
+    search->setFocus();
+    auto buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
+    buttons->button(QDialogButtonBox::Save)->setAutoDefault(false);
+    buttons->button(QDialogButtonBox::Save)->setDefault(false);
+    QStringList routeChanges;
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
+        if (!basic->validateSettings()) {
+            categories->setCurrentRow(1);
+            connection->setCurrentIndex(2);
+            return;
+        }
+        routeChanges = routes->saveSettings();
+        if (!routeChanges.isEmpty()) dialog.accept();
+    });
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+
+    if (dialog.exec() == QDialog::Accepted) {
+        const auto before = NekoGui::dataStore->ToJson();
+        const bool enableTun = tunMode->isChecked();
+        const bool enableSystemProxy = systemProxy->isChecked();
+        // Stop an existing TUN process using the implementation that started it.
+        if (!enableTun && NekoGui::dataStore->spmode_vpn) neko_set_spmode_vpn(false);
+        auto changes = basic->saveSettings() + tun->saveSettings() + routeChanges;
+        shortcuts->saveSettings();
+        changes.removeDuplicates();
+        NekoGui::dataStore->remember_enable = remember->isChecked();
+        if (startWithSystem->isChecked() != AutoRun_IsEnabled()) {
+            AutoRun_SetEnabled(startWithSystem->isChecked());
+            if (startWithSystem->isChecked() != AutoRun_IsEnabled()) {
+                MessageBoxWarning(tr("Settings"), tr("Could not change whether NekoRay starts with the system."));
+            }
+        }
+        if (before != NekoGui::dataStore->ToJson()) changes << "SettingsChanged";
+        if (enableTun && !NekoGui::dataStore->spmode_vpn) neko_set_spmode_vpn(true);
+        if (enableSystemProxy != NekoGui::dataStore->spmode_system_proxy) neko_set_spmode_system_proxy(enableSystemProxy);
+        MW_dialog_message("", changes.join(","));
+    }
+    dialog_is_using = false;
+}
+
 void MainWindow::on_menu_basic_settings_triggered() {
-    USE_DIALOG(DialogBasicSettings)
+    showSettings(0);
 }
 
 void MainWindow::on_menu_manage_groups_triggered() {
@@ -714,15 +963,15 @@ void MainWindow::on_menu_manage_groups_triggered() {
 }
 
 void MainWindow::on_menu_routing_settings_triggered() {
-    USE_DIALOG(DialogManageRoutes)
+    showSettings(2);
 }
 
 void MainWindow::on_menu_vpn_settings_triggered() {
-    USE_DIALOG(DialogVPNSettings)
+    showSettings(1, 1);
 }
 
 void MainWindow::on_menu_hotkey_settings_triggered() {
-    USE_DIALOG(DialogHotkey)
+    showSettings(4);
 }
 
 void MainWindow::on_commitDataRequest() {
@@ -890,7 +1139,7 @@ void MainWindow::neko_set_spmode_vpn(bool enable, bool save) {
 
     if (save) {
         NekoGui::dataStore->remember_spmode.removeAll("vpn");
-        if (enable && NekoGui::dataStore->remember_enable) {
+        if (enable) {
             NekoGui::dataStore->remember_spmode.append("vpn");
         }
         NekoGui::dataStore->Save();
@@ -1886,7 +2135,7 @@ bool MainWindow::StartVPNProcess() {
                                          {"--disable-color", "run", "-c", configPath}, "",
                                          NekoGui::dataStore->vpn_hide_console ? WinCommander::SW_HIDE : WinCommander::SW_SHOWMINIMIZED); // blocking
         vpn_pid = 0;
-        runOnUiThread([=] { neko_set_spmode_vpn(false); });
+        runOnUiThread([=] { neko_set_spmode_vpn(false, false); });
     });
 #else
     //
@@ -1895,7 +2144,7 @@ bool MainWindow::StartVPNProcess() {
         if (state == QProcess::NotRunning) {
             vpn_pid = 0;
             vpn_process->deleteLater();
-            GetMainWindow()->neko_set_spmode_vpn(false);
+            GetMainWindow()->neko_set_spmode_vpn(false, false);
         }
     });
     //

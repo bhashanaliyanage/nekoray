@@ -3,6 +3,11 @@
 
 #include <QDialog>
 #include <QJsonObject>
+#include <QStringList>
+
+class QLineEdit;
+class QCheckBox;
+class QComboBox;
 
 namespace Ui {
     class DialogBasicSettings;
@@ -16,6 +21,10 @@ public:
 
     ~DialogBasicSettings();
 
+    QWidget *takePage(const QString &name);
+    bool validateSettings();
+    QStringList saveSettings();
+
 public slots:
 
     void accept();
@@ -26,18 +35,23 @@ private:
     struct {
         QJsonObject extraCore;
         QString custom_inbound;
-        bool needRestart = false;
+        QString iconFile;
+        bool iconChanged = false;
+        int builtInThemes = 0;
     } CACHE;
 
+    QLineEdit *inboundUsername;
+    QLineEdit *inboundPassword;
+    QLineEdit *underlyingDns;
+    QCheckBox *enableClashApi;
+    QLineEdit *clashPort;
+    QLineEdit *clashSecret;
+#ifdef Q_OS_WIN
+    QComboBox *proxyFormat;
+#endif
+
 private slots:
-
-    void refresh_auth();
-
     void on_set_custom_icon_clicked();
-
-    void on_inbound_auth_clicked();
-
-    void on_core_settings_clicked();
 };
 
 #endif // DIALOG_BASIC_SETTINGS_H

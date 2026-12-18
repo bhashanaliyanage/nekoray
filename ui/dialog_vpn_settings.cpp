@@ -6,6 +6,7 @@
 #include "ui/mainwindow_interface.h"
 
 #include <QMessageBox>
+#include <QJsonObject>
 
 DialogVPNSettings::DialogVPNSettings(QWidget *parent) : QDialog(parent), ui(new Ui::DialogVPNSettings) {
     ui->setupUi(this);
@@ -42,7 +43,12 @@ DialogVPNSettings::~DialogVPNSettings() {
 }
 
 void DialogVPNSettings::accept() {
-    //
+    MW_dialog_message("", saveSettings().join(","));
+    QDialog::accept();
+}
+
+QStringList DialogVPNSettings::saveSettings() {
+    const auto before = NekoGui::dataStore->ToJson();
     auto mtu = ui->vpn_mtu->currentText().toInt();
     if (mtu > 10000 || mtu < 1000) mtu = 9000;
     NekoGui::dataStore->vpn_implementation = ui->vpn_implementation->currentIndex();
@@ -61,15 +67,14 @@ void DialogVPNSettings::accept() {
     QStringList msg{"UpdateDataStore"};
     if (isInternalChanged) {
         msg << "NeedRestart";
-    } else {
+    } else if (before != NekoGui::dataStore->ToJson()) {
         msg << "VPNChanged";
     }
-    MW_dialog_message("", msg.join(","));
-    QDialog::accept();
+    return msg;
 }
 
 void DialogVPNSettings::on_troubleshooting_clicked() {
-    auto r = QMessageBox::information(this, tr("Troubleshooting"),
+    auto r = QMessageBox::information(ui->troubleshooting->window(), tr("Troubleshooting"),
                                       tr("If you have trouble starting VPN, you can force reset nekobox_core process here.\n\n"
                                          "If still not working, see documentation for more information.\n"
                                          "https://matsuridayo.github.io/n-configuration/#vpn-tun"),

@@ -7,6 +7,7 @@
 #include "fmt/Preset.hpp"
 
 #include <QFile>
+#include <QSaveFile>
 #include <QMessageBox>
 #include <QListWidget>
 #include <QLineEdit>
@@ -53,10 +54,10 @@ DialogManageRoutes::DialogManageRoutes(QWidget *parent) : QDialog(parent), ui(ne
     });
     //
     connect(ui->custom_route_edit, &QPushButton::clicked, this, [=] {
-        C_EDIT_JSON_ALLOW_EMPTY(custom_route)
+        C_EDIT_JSON_ALLOW_EMPTY(custom_route, ui->custom_route_edit->window())
     });
     connect(ui->custom_route_global_edit, &QPushButton::clicked, this, [=] {
-        C_EDIT_JSON_ALLOW_EMPTY(custom_route_global)
+        C_EDIT_JSON_ALLOW_EMPTY(custom_route_global, ui->custom_route_global_edit->window())
     });
     //
     builtInSchemesMenu = new QMenu(this);
@@ -94,18 +95,45 @@ DialogManageRoutes::~DialogManageRoutes() {
 }
 
 void DialogManageRoutes::accept() {
-    D_C_SAVE_STRING(custom_route_global)
-    bool routeChanged = false;
-    if (NekoGui::dataStore->active_routing != active_routing) routeChanged = true;
-    SaveDisplayRouting(NekoGui::dataStore->routing.get());
-    NekoGui::dataStore->active_routing = active_routing;
-    NekoGui::dataStore->routing->fn = ROUTES_PREFIX + NekoGui::dataStore->active_routing;
-    if (NekoGui::dataStore->routing->Save()) routeChanged = true;
-    //
-    QString info = "UpdateDataStore";
-    if (routeChanged) info += "RouteChanged";
-    MW_dialog_message(Dialog_DialogManageRoutes, info);
+    const auto changes = saveSettings();
+    if (changes.isEmpty()) return;
+    MW_dialog_message(Dialog_DialogManageRoutes, changes.join(","));
     QDialog::accept();
+}
+
+QStringList DialogManageRoutes::saveSettings() {
+    auto store = NekoGui::dataStore;
+    auto active = std::make_shared<NekoGui::Routing>();
+    SaveDisplayRouting(active.get());
+    active->fn = ROUTES_PREFIX + active_routing;
+    const bool routeChanged = store->active_routing != active_routing ||
+                              store->routing->ToJson() != active->ToJson();
+    auto writes = pendingRoutes;
+    if (routeChanged || writes.contains(active_routing)) writes.insert(active_routing, active);
+    for (auto route = writes.cbegin(); route != writes.cend(); ++route) {
+        QSaveFile file(route.value()->fn);
+        const auto data = route.value()->ToJsonBytes();
+        if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
+            QMessageBox::warning(ui->buttonBox->window(), tr("Routing settings"), tr("Could not save routing profile %1.").arg(route.key()));
+            return {};
+        }
+    }
+
+    if (routeChanged) {
+        store->routing->FromJson(active->ToJson());
+        store->routing->fn = active->fn;
+        store->routing->last_save_content = active->ToJsonBytes();
+        store->active_routing = active_routing;
+    }
+    D_C_SAVE_STRING(custom_route_global)
+    for (const auto &name: removedRoutes) {
+        if (QFile::exists(ROUTES_PREFIX + name) && !QFile::remove(ROUTES_PREFIX + name)) {
+            QMessageBox::warning(ui->buttonBox->window(), tr("Routing settings"), tr("Could not remove routing profile %1.").arg(name));
+        }
+    }
+    QStringList changes{"UpdateDataStore"};
+    if (routeChanged) changes << "RouteChanged";
+    return changes;
 }
 
 // built in settings
@@ -174,15 +202,34 @@ void DialogManageRoutes::SaveDisplayRouting(NekoGui::Routing *conf) {
     conf->dns_final_out = ui->dns_final_out->currentText();
 }
 
+QStringList DialogManageRoutes::availableRoutes() const {
+    auto names = NekoGui::Routing::List();
+    for (const auto &name: pendingRoutes.keys()) {
+        if (!names.contains(name)) names.append(name);
+    }
+    for (const auto &name: removedRoutes) names.removeAll(name);
+    return names;
+}
+
+std::shared_ptr<NekoGui::Routing> DialogManageRoutes::readRoute(const QString &name) const {
+    if (removedRoutes.contains(name)) return {};
+    if (auto pending = pendingRoutes.value(name)) return pending;
+    auto route = std::make_shared<NekoGui::Routing>();
+    route->load_control_must = true;
+    route->fn = ROUTES_PREFIX + name;
+    return route->Load() ? route : nullptr;
+}
+
 void DialogManageRoutes::on_load_save_clicked() {
-    auto w = new QDialog;
+    auto w = new QDialog(ui->load_save->window());
+    w->setWindowTitle(tr("Routing profiles"));
     auto layout = new QVBoxLayout;
     w->setLayout(layout);
     auto lineEdit = new QLineEdit;
     layout->addWidget(lineEdit);
     auto list = new QListWidget;
     layout->addWidget(list);
-    for (const auto &name: NekoGui::Routing::List()) {
+    for (const auto &name: availableRoutes()) {
         list->addItem(name);
     }
     connect(list, &QListWidget::currentTextChanged, lineEdit, &QLineEdit::setText);
@@ -201,45 +248,53 @@ void DialogManageRoutes::on_load_save_clicked() {
     cancel->setText(tr("Cancel"));
     bottom->addWidget(cancel);
     connect(load, &QPushButton::clicked, w, [=] {
-        auto fn = lineEdit->text();
-        if (!fn.isEmpty()) {
-            auto r = std::make_unique<NekoGui::Routing>();
-            r->load_control_must = true;
-            r->fn = ROUTES_PREFIX + fn;
-            if (r->Load()) {
-                if (QMessageBox::question(nullptr, software_name, tr("Load routing: %1").arg(fn) + "\n" + r->DisplayRouting()) == QMessageBox::Yes) {
-                    REFRESH_ACTIVE_ROUTING(fn, r.get()) // temp save to the window
-                    w->accept();
-                }
-            }
+        const auto name = lineEdit->text();
+        if (!availableRoutes().contains(name)) return;
+        auto route = readRoute(name);
+        if (route && QMessageBox::question(w, software_name, tr("Load routing: %1").arg(name) + "\n" +
+                                                                 route->DisplayRouting()) == QMessageBox::Yes) {
+            REFRESH_ACTIVE_ROUTING(name, route.get())
+            w->accept();
         }
     });
     connect(save, &QPushButton::clicked, w, [=] {
-        auto fn = lineEdit->text();
-        if (!fn.isEmpty()) {
-            auto r = std::make_unique<NekoGui::Routing>();
-            SaveDisplayRouting(r.get());
-            r->fn = ROUTES_PREFIX + fn;
-            if (QMessageBox::question(nullptr, software_name, tr("Save routing: %1").arg(fn) + "\n" + r->DisplayRouting()) == QMessageBox::Yes) {
-                r->Save();
-                REFRESH_ACTIVE_ROUTING(fn, r.get())
-                w->accept();
-            }
+        const auto name = lineEdit->text().trimmed();
+        if (name.isEmpty() || name == "." || name == ".." || name.contains('/') || name.contains('\\')) {
+            QMessageBox::warning(w, software_name, tr("Enter a routing profile name without path separators."));
+            return;
+        }
+        auto route = std::make_shared<NekoGui::Routing>();
+        SaveDisplayRouting(route.get());
+        route->fn = ROUTES_PREFIX + name;
+        if (QMessageBox::question(w, software_name, tr("Save routing: %1").arg(name) + "\n" +
+                                                    route->DisplayRouting()) == QMessageBox::Yes) {
+            removedRoutes.remove(name);
+            pendingRoutes.insert(name, route);
+            REFRESH_ACTIVE_ROUTING(name, route.get())
+            w->accept();
         }
     });
     connect(remove, &QPushButton::clicked, w, [=] {
-        auto fn = lineEdit->text();
-        if (!fn.isEmpty() && NekoGui::Routing::List().length() > 1) {
-            if (QMessageBox::question(nullptr, software_name, tr("Remove routing: %1").arg(fn)) == QMessageBox::Yes) {
-                QFile f(ROUTES_PREFIX + fn);
-                f.remove();
-                if (NekoGui::dataStore->active_routing == fn) {
-                    NekoGui::Routing::SetToActive(NekoGui::Routing::List().first());
-                    REFRESH_ACTIVE_ROUTING(NekoGui::dataStore->active_routing, NekoGui::dataStore->routing.get())
+        const auto name = lineEdit->text();
+        auto names = availableRoutes();
+        if (!names.removeOne(name) || names.isEmpty()) return;
+        if (QMessageBox::question(w, software_name, tr("Remove routing: %1").arg(name)) != QMessageBox::Yes) return;
+        if (active_routing == name) {
+            for (const auto &replacement: names) {
+                auto route = readRoute(replacement);
+                if (route) {
+                    REFRESH_ACTIVE_ROUTING(replacement, route.get())
+                    break;
                 }
-                w->accept();
+            }
+            if (active_routing == name) {
+                QMessageBox::warning(w, software_name, tr("Could not load a replacement routing profile."));
+                return;
             }
         }
+        pendingRoutes.remove(name);
+        removedRoutes.insert(name);
+        w->accept();
     });
     connect(cancel, &QPushButton::clicked, w, &QDialog::accept);
     connect(list, &QListWidget::itemDoubleClicked, this, [=](QListWidgetItem *item) {

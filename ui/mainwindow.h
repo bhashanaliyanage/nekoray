@@ -171,6 +171,8 @@ private:
 
     QList<std::shared_ptr<NekoGui::ProxyEntity>> get_selected_or_group();
 
+    void showSettings(int section, int tab = 0);
+
     void dialog_message_impl(const QString &sender, const QString &info);
 
     void refresh_proxy_list_impl(const int &id = -1, GroupSortAction groupSortAction = {});

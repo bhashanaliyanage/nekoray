@@ -2,6 +2,9 @@
 
 #include <QDialog>
 #include <QMenu>
+#include <QMap>
+#include <QSet>
+#include <memory>
 
 #include "3rdparty/qv2ray/v2/ui/QvAutoCompleteTextEdit.hpp"
 #include "main/NekoGui.hpp"
@@ -19,6 +22,8 @@ public:
     explicit DialogManageRoutes(QWidget *parent = nullptr);
 
     ~DialogManageRoutes() override;
+
+    QStringList saveSettings();
 
 private:
     Ui::DialogManageRoutes *ui;
@@ -42,6 +47,12 @@ private:
     //
     QString title_base;
     QString active_routing;
+
+    QMap<QString, std::shared_ptr<NekoGui::Routing>> pendingRoutes;
+    QSet<QString> removedRoutes;
+
+    QStringList availableRoutes() const;
+    std::shared_ptr<NekoGui::Routing> readRoute(const QString &name) const;
 
 public slots:
 
