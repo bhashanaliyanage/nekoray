@@ -47,6 +47,7 @@ public:
     void show_group(int gid);
 
     void refresh_groups();
+    void positionGroupsButton();
 
     void refresh_status(const QString &traffic_update = "");
 

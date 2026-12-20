@@ -12,22 +12,23 @@ DialogEditGroup::DialogEditGroup(const std::shared_ptr<NekoGui::Group> &ent, QWi
     ui->setupUi(this);
     this->ent = ent;
 
-    connect(ui->type, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this, [=](int index) {
-        ui->cat_sub->setHidden(index == 0);
-        ADJUST_SIZE
-    });
-
     ui->name->setText(ent->name);
     ui->archive->setChecked(ent->archive);
     ui->skip_auto_update->setChecked(ent->skip_auto_update);
     ui->url->setText(ent->url);
-    ui->type->setCurrentIndex(ent->url.isEmpty() ? 0 : 1);
-    ui->type->currentIndexChanged(ui->type->currentIndex());
+    const bool isSubscription = !ent->url.isEmpty();
+    ui->basicType->setChecked(!isSubscription);
+    ui->subscriptionType->setChecked(isSubscription);
+    ui->cat_sub->setEnabled(isSubscription);
+    connect(ui->subscriptionType, &QRadioButton::toggled, this, [=](bool checked) {
+        ui->cat_sub->setEnabled(checked);
+    });
     ui->manually_column_width->setChecked(ent->manually_column_width);
     ui->cat_share->setVisible(false);
 
     if (ent->id >= 0) { // already a group
-        ui->type->setDisabled(true);
+        ui->basicType->setEnabled(false);
+        ui->subscriptionType->setEnabled(false);
         if (!ent->Profiles().isEmpty()) {
             ui->cat_share->setVisible(true);
         }
@@ -71,14 +72,12 @@ DialogEditGroup::~DialogEditGroup() {
 }
 
 void DialogEditGroup::accept() {
-    if (ent->id >= 0) { // already a group
-        if (!ent->url.isEmpty() && ui->url->text().isEmpty()) {
-            MessageBoxWarning(tr("Warning"), tr("Please input URL"));
-            return;
-        }
+    if (ui->subscriptionType->isChecked() && ui->url->text().trimmed().isEmpty()) {
+        MessageBoxWarning(tr("Warning"), tr("Please input URL"));
+        return;
     }
     ent->name = ui->name->text();
-    ent->url = ui->url->text();
+    ent->url = ui->subscriptionType->isChecked() ? ui->url->text() : QString();
     ent->archive = ui->archive->isChecked();
     ent->skip_auto_update = ui->skip_auto_update->isChecked();
     ent->manually_column_width = ui->manually_column_width->isChecked();

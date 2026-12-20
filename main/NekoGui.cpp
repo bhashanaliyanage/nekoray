@@ -227,6 +227,7 @@ namespace NekoGui {
     // datastore
 
     DataStore::DataStore() : JsonStore() {
+        _add(new configItem("proxy_column_order", &proxy_column_order, itemType::integerList));
         _add(new configItem("extraCore", dynamic_cast<JsonStore *>(extraCore), itemType::jsonStore));
         _add(new configItem("inbound_auth", dynamic_cast<JsonStore *>(inbound_auth), itemType::jsonStore));
 

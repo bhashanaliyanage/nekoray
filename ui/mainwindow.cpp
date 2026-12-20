@@ -199,6 +199,19 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->toolButton_preferences->setText(tr("Settings"));
     connect(ui->toolButton_preferences, &QToolButton::clicked, this, &MainWindow::on_menu_basic_settings_triggered);
     ui->toolButton_server->setMenu(ui->menu_server);
+    ui->toolButton_groups->setAutoRaise(ui->toolButton_url_test->autoRaise());
+    ui->toolButton_groups->setToolButtonStyle(ui->toolButton_url_test->toolButtonStyle());
+    ui->gridLayout_2->removeWidget(ui->toolButton_groups);
+    ui->toolButton_groups->setParent(ui->tabWidget);
+    auto groupsButtonSpace = new QWidget(ui->tabWidget);
+    groupsButtonSpace->setFixedSize(ui->toolButton_groups->sizeHint());
+    ui->tabWidget->setCornerWidget(groupsButtonSpace, Qt::TopRightCorner);
+    ui->tabWidget->tabBar()->setExpanding(false);
+    ui->tabWidget->installEventFilter(this);
+    ui->tabWidget->tabBar()->installEventFilter(this);
+    connect(ui->tabWidget->tabBar(), &QTabBar::tabMoved, this, &MainWindow::positionGroupsButton);
+    ui->toolButton_groups->show();
+    connect(ui->toolButton_groups, &QToolButton::clicked, this, &MainWindow::on_menu_manage_groups_triggered);
     ui->menubar->setVisible(false);
     connect(ui->toolButton_document, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://matsuridayo.github.io/")); });
     connect(ui->toolButton_ads, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://neko-box.pages.dev/喵")); });
@@ -240,6 +253,17 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     };
 
     // table UI
+    ui->proxyListTable->horizontalHeader()->setSectionsMovable(true);
+    connect(ui->proxyListTable->horizontalHeader(), &QHeaderView::sectionMoved, this,
+            [=](int, int, int) {
+                if (NekoGui::dataStore->refreshing_group) return;
+                NekoGui::dataStore->proxy_column_order.clear();
+                auto header = ui->proxyListTable->horizontalHeader();
+                for (int visual = 0; visual < header->count(); visual++) {
+                    NekoGui::dataStore->proxy_column_order.push_back(header->logicalIndex(visual));
+                }
+                NekoGui::dataStore->Save();
+            });
     ui->proxyListTable->callback_save_order = [=] {
         auto group = NekoGui::profileManager->CurrentGroup();
         group->order = ui->proxyListTable->order;
@@ -601,7 +625,7 @@ void MainWindow::show_group(int gid) {
 
     // 列宽是否可调
     if (group->manually_column_width) {
-        for (int i = 0; i <= 4; i++) {
+        for (int i = 0; i <= 5; i++) {
             ui->proxyListTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Interactive);
             auto size = group->column_width.value(i);
             if (size <= 0) size = ui->proxyListTable->horizontalHeader()->defaultSectionSize();
@@ -613,6 +637,23 @@ void MainWindow::show_group(int gid) {
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+        ui->proxyListTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
+    }
+
+    // Restore the saved visual order. Older groups default to the logical order.
+    auto header = ui->proxyListTable->horizontalHeader();
+    QList<int> columnOrder;
+    for (auto logical: NekoGui::dataStore->proxy_column_order) {
+        if (logical >= 0 && logical < header->count() && !columnOrder.contains(logical)) {
+            columnOrder.push_back(logical);
+        }
+    }
+    for (int logical = 0; logical < header->count(); logical++) {
+        if (!columnOrder.contains(logical)) columnOrder.push_back(logical);
+    }
+    for (int visual = 0; visual < columnOrder.size(); visual++) {
+        auto currentVisual = header->visualIndex(columnOrder[visual]);
+        if (currentVisual != visual) header->moveSection(currentVisual, visual);
     }
 
     // show proxies
@@ -815,6 +856,12 @@ void MainWindow::showSettings(int section, int tab) {
     addPage(addSection(tr("Security")), security, tr("TLS"));
     addPage(addSection(tr("Shortcuts")), embed(shortcuts), tr("Keyboard shortcuts"));
 
+    // Group actions save immediately through the existing group manager.
+    auto groups = new DialogManageGroups(&dialog);
+    groups->setWindowFlags(Qt::Widget);
+    auto groupTabs = addSection(groups->windowTitle());
+    groupTabs->addTab(groups, groups->windowTitle());
+
     struct SearchEntry {
         QString text;
         int section;
@@ -835,7 +882,9 @@ void MainWindow::showSettings(int section, int tab) {
             bool hidden = false;
             for (auto ancestor = widget; ancestor && ancestor != page; ancestor = ancestor->parentWidget()) {
                 // Inactive tabs are hidden by QStackedWidget and still belong in search.
-                if (ancestor->isHidden() && !qobject_cast<QStackedWidget *>(ancestor->parentWidget())) {
+                // Group rows can be deleted while Settings is open.
+                if (qobject_cast<QListWidget *>(ancestor) ||
+                    (ancestor->isHidden() && !qobject_cast<QStackedWidget *>(ancestor->parentWidget()))) {
                     hidden = true;
                     break;
                 }
@@ -915,6 +964,11 @@ void MainWindow::showSettings(int section, int tab) {
     static_cast<QTabWidget *>(pages->widget(section))->setCurrentIndex(tab);
     search->setFocus();
     auto buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
+    auto updateSettingsButtons = [=] {
+        buttons->setVisible(pages->currentWidget() != groupTabs);
+    };
+    connect(pages, &QStackedWidget::currentChanged, buttons, updateSettingsButtons);
+    updateSettingsButtons();
     buttons->button(QDialogButtonBox::Save)->setAutoDefault(false);
     buttons->button(QDialogButtonBox::Save)->setDefault(false);
     QStringList routeChanges;
@@ -1268,6 +1322,7 @@ void MainWindow::refresh_groups() {
         ui->tabWidget->tabBar()->setTabData(index, gid);
         index++;
     }
+    QTimer::singleShot(0, this, &MainWindow::positionGroupsButton);
 
     // show after group changed
     if (NekoGui::profileManager->CurrentGroup() == nullptr) {
@@ -1424,6 +1479,11 @@ void MainWindow::refresh_proxy_list_impl_refresh_data(const int &id) {
         f = f0->clone();
         f->setText(profile->traffic_data->DisplayTraffic());
         ui->proxyListTable->setItem(row, 4, f);
+
+        // C5: Added Date
+        f = f0->clone();
+        if (profile->added_at > 0) f->setText(DisplayTime(profile->added_at, QLocale::ShortFormat));
+        ui->proxyListTable->setItem(row, 5, f);
     }
 }
 
@@ -1966,7 +2026,30 @@ void MainWindow::on_masterLogBrowser_customContextMenuRequested(const QPoint &po
 
 // eventFilter
 
+void MainWindow::positionGroupsButton() {
+    auto tabs = ui->tabWidget;
+    auto bar = tabs->tabBar();
+    auto button = ui->toolButton_groups;
+    auto space = tabs->cornerWidget(Qt::TopRightCorner);
+    if (!space || bar->count() == 0) return;
+
+    const QSize size = button->sizeHint();
+    space->setFixedSize(size.width() + 4, size.height());
+    const QRect last = bar->tabRect(bar->count() - 1);
+    const int x = tabs->isRightToLeft()
+                      ? qMax(space->x(), bar->x() + last.left() - size.width() - 4)
+                      : qMin(space->x(), bar->x() + last.right() + 5);
+    const int y = bar->mapTo(tabs, last.topLeft()).y() + (last.height() - size.height()) / 2;
+    button->setGeometry(x, y, size.width(), size.height());
+    button->raise();
+}
+
 bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
+    if ((obj == ui->tabWidget || obj == ui->tabWidget->tabBar()) &&
+        (event->type() == QEvent::Resize || event->type() == QEvent::Move ||
+         event->type() == QEvent::LayoutRequest || event->type() == QEvent::Show)) {
+        QTimer::singleShot(0, this, &MainWindow::positionGroupsButton);
+    }
     if (event->type() == QEvent::MouseButtonPress) {
         auto mouseEvent = dynamic_cast<QMouseEvent *>(event);
         if (obj == ui->label_running && mouseEvent->button() == Qt::LeftButton && running != nullptr) {

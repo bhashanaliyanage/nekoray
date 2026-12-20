@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QDir>
 #include <QColor>
+#include <QDateTime>
 
 namespace NekoGui {
 
@@ -211,6 +212,7 @@ namespace NekoGui {
         _add(new configItem("type", &type, itemType::string));
         _add(new configItem("id", &id, itemType::integer));
         _add(new configItem("gid", &gid, itemType::integer));
+        _add(new configItem("added_at", &added_at, itemType::integer64));
         _add(new configItem("yc", &latency, itemType::integer));
         _add(new configItem("report", &full_test_report, itemType::string));
 
@@ -264,6 +266,7 @@ namespace NekoGui {
         }
 
         ent->gid = gid < 0 ? dataStore->current_group : gid;
+        ent->added_at = QDateTime::currentSecsSinceEpoch();
         ent->id = NewProfileID();
         profiles[ent->id] = ent;
         profilesIdOrder.push_back(ent->id);
