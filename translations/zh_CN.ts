@@ -132,10 +132,6 @@
         <translation>系统代理格式</translation>
     </message>
     <message>
-        <source>Advanced system proxy settings. Please select a format.</source>
-        <translation>高级系统代理设置。请选择一种格式。</translation>
-    </message>
-    <message>
         <source>Old Share Link Format</source>
         <translation>旧分享链接格式</translation>
     </message>
@@ -160,28 +156,12 @@
         <translation>日志最大行数限制</translation>
     </message>
     <message>
-        <source>Inbound Auth</source>
-        <translation>入站认证设置</translation>
-    </message>
-    <message>
-        <source>Username</source>
-        <translation>用户名</translation>
-    </message>
-    <message>
-        <source>Password</source>
-        <translation>密码</translation>
-    </message>
-    <message>
         <source>Skip TLS certificate authentication by default (allowInsecure)</source>
         <translation>默认跳过 TLS 证书验证 (allowInsecure)</translation>
     </message>
     <message>
         <source>Default uTLS Fingerprint</source>
         <translation>默认 uTLS 指纹</translation>
-    </message>
-    <message>
-        <source>Core Options</source>
-        <translation>核心选项</translation>
     </message>
     <message>
         <source>Override underlying DNS</source>
@@ -218,6 +198,46 @@
     <message>
         <source>Mixed (SOCKS+HTTP) Listen Port</source>
         <translation>Mixed (SOCKS+HTTP) 监听端口</translation>
+    </message>
+    <message>
+        <source>Inbound username</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inbound password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enable Clash API</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clash API Listen Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clash API Secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished">设置</translation>
+    </message>
+    <message>
+        <source>Enter a Clash API port between 1 and 65535.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom icon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save the icon.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -669,6 +689,30 @@ For more information, see the document &quot;Configuration/DNS&quot;.</source>
     <message>
         <source>Final DNS Out</source>
         <translation>默认 DNS 出站</translation>
+    </message>
+    <message>
+        <source>Routing settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save routing profile %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not remove routing profile %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Routing profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a routing profile name without path separators.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not load a replacement routing profile.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1552,6 +1596,102 @@ Check your system DNS connection and the hostname, then try again.</source>
         <source>Server address lookup failed</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished">设置</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subscriptions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow LAN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TUN Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TUN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Authentication &amp; API</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Core</source>
+        <translation type="unfinished">核心</translation>
+    </message>
+    <message>
+        <source>Extra cores</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS &amp; Routing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow insecure TLS globally</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip certificate verification for profiles that use the global TLS settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings search results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No settings match your search.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not change whether NekoRay starts with the system.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ProxyItem</name>
@@ -1705,6 +1845,14 @@ Release note:
     </message>
     <message>
         <source>Speedtest finished.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not check for updates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the update.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -843,6 +843,12 @@ void MainWindow::showSettings(int section, int tab) {
     addPage(addSection(tr("Security")), security, tr("TLS"));
     addPage(addSection(tr("Shortcuts")), embed(shortcuts), tr("Keyboard shortcuts"));
 
+    // Group actions save immediately through the existing group manager.
+    auto groups = new DialogManageGroups(&dialog);
+    groups->setWindowFlags(Qt::Widget);
+    auto groupTabs = addSection(groups->windowTitle());
+    groupTabs->addTab(groups, groups->windowTitle());
+
     struct SearchEntry {
         QString text;
         int section;
@@ -863,7 +869,9 @@ void MainWindow::showSettings(int section, int tab) {
             bool hidden = false;
             for (auto ancestor = widget; ancestor && ancestor != page; ancestor = ancestor->parentWidget()) {
                 // Inactive tabs are hidden by QStackedWidget and still belong in search.
-                if (ancestor->isHidden() && !qobject_cast<QStackedWidget *>(ancestor->parentWidget())) {
+                // Group rows can be deleted while Settings is open.
+                if (qobject_cast<QListWidget *>(ancestor) ||
+                    (ancestor->isHidden() && !qobject_cast<QStackedWidget *>(ancestor->parentWidget()))) {
                     hidden = true;
                     break;
                 }
@@ -943,6 +951,11 @@ void MainWindow::showSettings(int section, int tab) {
     static_cast<QTabWidget *>(pages->widget(section))->setCurrentIndex(tab);
     search->setFocus();
     auto buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
+    auto updateSettingsButtons = [=] {
+        buttons->setVisible(pages->currentWidget() != groupTabs);
+    };
+    connect(pages, &QStackedWidget::currentChanged, buttons, updateSettingsButtons);
+    updateSettingsButtons();
     buttons->button(QDialogButtonBox::Save)->setAutoDefault(false);
     buttons->button(QDialogButtonBox::Save)->setDefault(false);
     QStringList routeChanges;
