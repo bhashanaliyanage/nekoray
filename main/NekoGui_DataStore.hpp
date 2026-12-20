@@ -91,6 +91,7 @@ namespace NekoGui {
         bool flag_reorder = false;
 
         // Saved
+        QList<int> proxy_column_order;
 
         // Misc
         QString log_level = "info";

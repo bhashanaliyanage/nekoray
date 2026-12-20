@@ -229,6 +229,17 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     };
 
     // table UI
+    ui->proxyListTable->horizontalHeader()->setSectionsMovable(true);
+    connect(ui->proxyListTable->horizontalHeader(), &QHeaderView::sectionMoved, this,
+            [=](int, int, int) {
+                if (NekoGui::dataStore->refreshing_group) return;
+                NekoGui::dataStore->proxy_column_order.clear();
+                auto header = ui->proxyListTable->horizontalHeader();
+                for (int visual = 0; visual < header->count(); visual++) {
+                    NekoGui::dataStore->proxy_column_order.push_back(header->logicalIndex(visual));
+                }
+                NekoGui::dataStore->Save();
+            });
     ui->proxyListTable->callback_save_order = [=] {
         auto group = NekoGui::profileManager->CurrentGroup();
         group->order = ui->proxyListTable->order;
@@ -593,6 +604,22 @@ void MainWindow::show_group(int gid) {
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
+    }
+
+    // Restore the saved visual order. Older groups default to the logical order.
+    auto header = ui->proxyListTable->horizontalHeader();
+    QList<int> columnOrder;
+    for (auto logical: NekoGui::dataStore->proxy_column_order) {
+        if (logical >= 0 && logical < header->count() && !columnOrder.contains(logical)) {
+            columnOrder.push_back(logical);
+        }
+    }
+    for (int logical = 0; logical < header->count(); logical++) {
+        if (!columnOrder.contains(logical)) columnOrder.push_back(logical);
+    }
+    for (int visual = 0; visual < columnOrder.size(); visual++) {
+        auto currentVisual = header->visualIndex(columnOrder[visual]);
+        if (currentVisual != visual) header->moveSection(currentVisual, visual);
     }
 
     // show proxies

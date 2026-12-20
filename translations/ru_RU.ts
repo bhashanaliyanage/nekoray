@@ -1502,6 +1502,56 @@ End: %2</source>
         <source>URL Test</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Added Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;h2&gt;Getting started and troubleshooting&lt;/h2&gt;&lt;h3&gt;TUN and Strict Route&lt;/h3&gt;&lt;p&gt;TUN creates a virtual network interface so applications can use the proxy automatically. Strict Route controls how routes and traffic outside the TUN interface are handled; it does not choose DNS servers. If TUN reports that the operation is not permitted, check the system&apos;s TUN permissions. The optional DNS rule below handles DNS authorization only; it does not grant permission to create a TUN device. See the &lt;a href=&apos;https://sing-box.sagernet.org/configuration/inbound/tun/&apos;&gt;sing-box TUN documentation&lt;/a&gt;.&lt;/p&gt;&lt;h3&gt;Simple DNS&lt;/h3&gt;&lt;p&gt;Open &lt;b&gt;Preferences → Routing → DNS&lt;/b&gt; and use &lt;b&gt;Simple DNS Settings&lt;/b&gt; to set Remote DNS and Direct DNS. If a DNS server is specified by a hostname, resolving that hostname may itself require working DNS. An IP-based DNS endpoint can avoid this lookup loop. For example, the built-in choices include &lt;code&gt;https://8.8.8.8/dns-query&lt;/code&gt; for Remote DNS and &lt;code&gt;223.5.5.5&lt;/code&gt; for Direct DNS. Choose DNS servers you trust and check that your routing rules allow them to connect.&lt;/p&gt;&lt;h3&gt;Fedora authorization prompts&lt;/h3&gt;&lt;p&gt;Fedora may ask for administrator authorization when TUN changes system DNS. The optional rule below allows the active local account to perform only systemd-resolved DNS server, domain, and default-route actions for the &lt;code&gt;neko-tun&lt;/code&gt; interface. Other applications running as this account can use the same permission. Installing and removing the rule requires administrator approval.&lt;/p&gt;&lt;h3&gt;Server addresses&lt;/h3&gt;&lt;p&gt;Server domain names are resolved when a profile starts. The saved profile keeps its hostname. If resolution fails, check your system DNS and the spelling of the server address. The existing &lt;b&gt;Resolve domain&lt;/b&gt; action can save an IP into a profile manually.&lt;/p&gt;&lt;h3&gt;TLS and Allow insecure&lt;/h3&gt;&lt;p&gt;Keep certificate verification enabled. &lt;b&gt;Allow insecure&lt;/b&gt; skips TLS certificate checks and can make the connection vulnerable to interception. If your server address is an IP, ask your provider for the TLS server name and enter it in the profile; do not enable insecure as a workaround. See the &lt;a href=&apos;https://sing-box.sagernet.org/configuration/shared/tls/&apos;&gt;sing-box TLS documentation&lt;/a&gt;.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FAQ</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install DNS authorization rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove rule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS authorization rule is installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS authorization rule is not installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DNS authorization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The DNS authorization helper is missing from this build.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not prepare the DNS authorization helper.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not resolve server address &apos;%1&apos;: %2
+
+Check your system DNS connection and the hostname, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server address lookup failed</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ProxyItem</name>
@@ -1651,6 +1701,10 @@ Release note:
     </message>
     <message>
         <source>The last speed test did not exit completely, please wait. If it persists, please restart the program.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speedtest finished.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
