@@ -28,8 +28,8 @@ clean() {
 }
 
 #### ZXing v2.0.0 ####
-curl -L -o dl.zip https://github.com/nu-book/zxing-cpp/archive/refs/tags/v2.0.0.zip
-unzip dl.zip
+curl -fL -o dl.zip https://github.com/nu-book/zxing-cpp/archive/refs/tags/v2.0.0.zip
+"$cmake" -E tar xf dl.zip
 
 cd zxing-*
 mkdir -p build
@@ -42,8 +42,8 @@ ninja install
 cd ../..
 
 #### yaml-cpp ####
-curl -L -o dl.zip https://github.com/jbeder/yaml-cpp/archive/refs/tags/yaml-cpp-0.7.0.zip
-unzip dl.zip
+curl -fL -o dl.zip https://github.com/jbeder/yaml-cpp/archive/refs/tags/yaml-cpp-0.7.0.zip
+"$cmake" -E tar xf dl.zip
 
 cd yaml-*
 # Older yaml-cpp relies on a transitive include removed by recent compilers.

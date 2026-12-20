@@ -420,12 +420,12 @@ void DialogEditProfile::editor_cache_updated_impl() {
 }
 
 void DialogEditProfile::on_custom_outbound_edit_clicked() {
-    C_EDIT_JSON_ALLOW_EMPTY(custom_outbound)
+    C_EDIT_JSON_ALLOW_EMPTY(custom_outbound, this)
     editor_cache_updated_impl();
 }
 
 void DialogEditProfile::on_custom_config_edit_clicked() {
-    C_EDIT_JSON_ALLOW_EMPTY(custom_config)
+    C_EDIT_JSON_ALLOW_EMPTY(custom_config, this)
     editor_cache_updated_impl();
 }
 

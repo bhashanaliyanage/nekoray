@@ -17,6 +17,11 @@ public:
 
     ~DialogHotkey() override;
 
+    void saveSettings();
+
+public slots:
+    void accept() override;
+
 private:
     Ui::DialogHotkey *ui;
 };

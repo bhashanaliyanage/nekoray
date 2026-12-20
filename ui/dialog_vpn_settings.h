@@ -17,6 +17,8 @@ public:
 
     ~DialogVPNSettings() override;
 
+    QStringList saveSettings();
+
 private:
     Ui::DialogVPNSettings *ui;
 

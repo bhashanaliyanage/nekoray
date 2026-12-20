@@ -152,6 +152,8 @@ private:
     int icon_status = -1;
     std::shared_ptr<NekoGui::ProxyEntity> running;
     QString traffic_update_cache;
+    bool update_in_progress = false;
+    QString automatic_update_release;
     QTime last_test_time;
     //
     int proxy_last_order = -1;
@@ -168,6 +170,8 @@ private:
     QList<std::shared_ptr<NekoGui::ProxyEntity>> get_now_selected_list();
 
     QList<std::shared_ptr<NekoGui::ProxyEntity>> get_selected_or_group();
+
+    void showSettings(int section, int tab = 0);
 
     void dialog_message_impl(const QString &sender, const QString &info);
 
@@ -195,7 +199,7 @@ private:
 
     static void stop_core_daemon();
 
-    void CheckUpdate();
+    void CheckUpdate(bool automatic = false);
 
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
