@@ -1686,6 +1686,14 @@ Check your system DNS connection and the hostname, then try again.</source>
         <source>Could not change whether NekoRay starts with the system.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Add or remove groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ProxyItem</name>

@@ -199,6 +199,19 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->toolButton_preferences->setText(tr("Settings"));
     connect(ui->toolButton_preferences, &QToolButton::clicked, this, &MainWindow::on_menu_basic_settings_triggered);
     ui->toolButton_server->setMenu(ui->menu_server);
+    ui->toolButton_groups->setAutoRaise(ui->toolButton_url_test->autoRaise());
+    ui->toolButton_groups->setToolButtonStyle(ui->toolButton_url_test->toolButtonStyle());
+    ui->gridLayout_2->removeWidget(ui->toolButton_groups);
+    ui->toolButton_groups->setParent(ui->tabWidget);
+    auto groupsButtonSpace = new QWidget(ui->tabWidget);
+    groupsButtonSpace->setFixedSize(ui->toolButton_groups->sizeHint());
+    ui->tabWidget->setCornerWidget(groupsButtonSpace, Qt::TopRightCorner);
+    ui->tabWidget->tabBar()->setExpanding(false);
+    ui->tabWidget->installEventFilter(this);
+    ui->tabWidget->tabBar()->installEventFilter(this);
+    connect(ui->tabWidget->tabBar(), &QTabBar::tabMoved, this, &MainWindow::positionGroupsButton);
+    ui->toolButton_groups->show();
+    connect(ui->toolButton_groups, &QToolButton::clicked, this, &MainWindow::on_menu_manage_groups_triggered);
     ui->menubar->setVisible(false);
     connect(ui->toolButton_document, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://matsuridayo.github.io/")); });
     connect(ui->toolButton_ads, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://neko-box.pages.dev/喵")); });
@@ -1309,6 +1322,7 @@ void MainWindow::refresh_groups() {
         ui->tabWidget->tabBar()->setTabData(index, gid);
         index++;
     }
+    QTimer::singleShot(0, this, &MainWindow::positionGroupsButton);
 
     // show after group changed
     if (NekoGui::profileManager->CurrentGroup() == nullptr) {
@@ -2012,7 +2026,30 @@ void MainWindow::on_masterLogBrowser_customContextMenuRequested(const QPoint &po
 
 // eventFilter
 
+void MainWindow::positionGroupsButton() {
+    auto tabs = ui->tabWidget;
+    auto bar = tabs->tabBar();
+    auto button = ui->toolButton_groups;
+    auto space = tabs->cornerWidget(Qt::TopRightCorner);
+    if (!space || bar->count() == 0) return;
+
+    const QSize size = button->sizeHint();
+    space->setFixedSize(size.width() + 4, size.height());
+    const QRect last = bar->tabRect(bar->count() - 1);
+    const int x = tabs->isRightToLeft()
+                      ? qMax(space->x(), bar->x() + last.left() - size.width() - 4)
+                      : qMin(space->x(), bar->x() + last.right() + 5);
+    const int y = bar->mapTo(tabs, last.topLeft()).y() + (last.height() - size.height()) / 2;
+    button->setGeometry(x, y, size.width(), size.height());
+    button->raise();
+}
+
 bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
+    if ((obj == ui->tabWidget || obj == ui->tabWidget->tabBar()) &&
+        (event->type() == QEvent::Resize || event->type() == QEvent::Move ||
+         event->type() == QEvent::LayoutRequest || event->type() == QEvent::Show)) {
+        QTimer::singleShot(0, this, &MainWindow::positionGroupsButton);
+    }
     if (event->type() == QEvent::MouseButtonPress) {
         auto mouseEvent = dynamic_cast<QMouseEvent *>(event);
         if (obj == ui->label_running && mouseEvent->button() == Qt::LeftButton && running != nullptr) {
