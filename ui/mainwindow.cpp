@@ -580,7 +580,7 @@ void MainWindow::show_group(int gid) {
 
     // 列宽是否可调
     if (group->manually_column_width) {
-        for (int i = 0; i <= 4; i++) {
+        for (int i = 0; i <= 5; i++) {
             ui->proxyListTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Interactive);
             auto size = group->column_width.value(i);
             if (size <= 0) size = ui->proxyListTable->horizontalHeader()->defaultSectionSize();
@@ -592,6 +592,7 @@ void MainWindow::show_group(int gid) {
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
         ui->proxyListTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+        ui->proxyListTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
     }
 
     // show proxies
@@ -1163,6 +1164,11 @@ void MainWindow::refresh_proxy_list_impl_refresh_data(const int &id) {
         f = f0->clone();
         f->setText(profile->traffic_data->DisplayTraffic());
         ui->proxyListTable->setItem(row, 4, f);
+
+        // C5: Added Date
+        f = f0->clone();
+        if (profile->added_at > 0) f->setText(DisplayTime(profile->added_at, QLocale::ShortFormat));
+        ui->proxyListTable->setItem(row, 5, f);
     }
 }
 

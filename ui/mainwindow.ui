@@ -309,6 +309,11 @@
              <string>Traffic</string>
             </property>
            </column>
+           <column>
+            <property name="text">
+             <string>Added Date</string>
+            </property>
+           </column>
           </widget>
          </item>
         </layout>
