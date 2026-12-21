@@ -77,8 +77,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     NekoGui::profileManager->LoadManager();
 
     // Setup misc UI
-    themeManager->ApplyTheme(NekoGui::dataStore->theme);
     ui->setupUi(this);
+    // Apply the theme to existing widgets, as when changing it in Settings.
+    themeManager->ApplyTheme(NekoGui::dataStore->theme);
     {
         auto faqPage = new QWidget(ui->down_tab);
         auto faqLayout = new QVBoxLayout(faqPage);
@@ -573,6 +574,13 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 #endif
 
     if (!NekoGui::dataStore->flag_tray) show();
+
+    // Refresh System mode once Qt has initialized the window and its screen.
+    if (NekoGui::dataStore->theme == "0") {
+        QTimer::singleShot(0, this, [] {
+            if (NekoGui::dataStore->theme == "0") themeManager->ApplyTheme("0");
+        });
+    }
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {

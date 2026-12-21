@@ -122,7 +122,9 @@ void ThemeManager::ApplyTheme(const QString &theme) {
         QStyle *style = nullptr;
         if (theme != current_theme || qApp->style()->objectName() != styleName) {
             style = QStyleFactory::create(styleName);
-            if (!style) {
+            // Some platform styles cannot be constructed by name. Keep the
+            // existing style when starting in System mode on those platforms.
+            if (!style && !(isBuiltIn && current_theme.isEmpty())) {
                 return;
             }
         }
