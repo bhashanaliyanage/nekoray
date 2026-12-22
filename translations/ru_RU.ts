@@ -1700,6 +1700,18 @@ Check your system DNS connection and the hostname, then try again.</source>
         <source>+</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>● Disconnected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disconnected</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ProxyItem</name>

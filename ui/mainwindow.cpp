@@ -503,6 +503,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->menu_export_config->setVisible(name == software_core_name);
         ui->menu_export_config->setText(tr("Export %1 config").arg(name));
     });
+    connect(ui->profileToggle, &QPushButton::clicked, this, [this] {
+        if (select_mode) return;
+        if (running) neko_stop();
+        else neko_start();
+    });
+    connect(ui->proxyListTable, &QTableWidget::itemSelectionChanged, this, [this] {
+        ui->profileToggle->setEnabled(!select_mode && (running || !get_now_selected_list().isEmpty()));
+    });
     refresh_status();
 
     // Prepare core
@@ -1234,6 +1242,17 @@ void MainWindow::refresh_status(const QString &traffic_update) {
     }
 
     refresh_speed_label();
+
+    const auto activeProfile = running;
+    const auto profileName = activeProfile ? activeProfile->bean->DisplayName() : QString();
+    const auto shortName = profileName.size() > 24 ? profileName.left(23) + QStringLiteral("…") : profileName;
+    const auto statusText = activeProfile ? tr("Running: %1").arg(shortName) : tr("Disconnected");
+    const auto dotColor = activeProfile ? QStringLiteral("#2eaa60") : QStringLiteral("#dc5050");
+    ui->profileStatus->setText(QStringLiteral("<span style=\"color: %1\">●</span> %2")
+                                   .arg(dotColor, statusText.toHtmlEscaped()));
+    ui->profileStatus->setToolTip(activeProfile ? tr("Running: %1").arg(profileName) : QString());
+    ui->profileToggle->setText(activeProfile ? tr("Stop") : tr("Start"));
+    ui->profileToggle->setEnabled(!select_mode && (activeProfile || !get_now_selected_list().isEmpty()));
 
     // From UI
     QString group_name;

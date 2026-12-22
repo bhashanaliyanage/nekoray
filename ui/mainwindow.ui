@@ -206,6 +206,23 @@
        </widget>
       </item>
       <item>
+       <widget class="QLabel" name="profileStatus">
+        <property name="textFormat">
+         <enum>Qt::RichText</enum>
+        </property>
+        <property name="text">
+         <string>● Disconnected</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="profileToggle">
+        <property name="text">
+         <string>Start</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QToolButton" name="toolButton_url_test">
         <property name="text">
          <string>URL Test</string>
