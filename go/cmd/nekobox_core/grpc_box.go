@@ -4,23 +4,22 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/sagernet/sing-box/adapter"
+	"github.com/sagernet/sing-box/option"
 
 	"grpc_server"
 	"grpc_server/gen"
 
 	"github.com/matsuridayo/libneko/neko_common"
-	"github.com/matsuridayo/libneko/neko_log"
 	"github.com/matsuridayo/libneko/speedtest"
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/boxapi"
-	boxmain "github.com/sagernet/sing-box/cmd/sing-box"
 
 	"log"
-
-	"github.com/sagernet/sing-box/option"
 )
 
 type server struct {
+	stats *boxapi.SbV2rayServer
 	grpc_server.BaseServer
 }
 
@@ -31,7 +30,6 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 		out = &gen.ErrorResp{}
 		if err != nil {
 			out.Error = err.Error()
-			instance = nil
 		}
 	}()
 
@@ -44,18 +42,18 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 		return
 	}
 
-	instance, instance_cancel, err = boxmain.Create([]byte(in.CoreConfig))
-
-	if instance != nil {
-		// Logger
-		instance.SetLogWritter(neko_log.LogWriter)
-		// V2ray Service
-		if in.StatsOutbounds != nil {
-			instance.Router().SetV2RayServer(boxapi.NewSbV2rayServer(option.V2RayStatsServiceOptions{
-				Enabled:   true,
-				Outbounds: in.StatsOutbounds,
-			}))
-		}
+	var tracker adapter.ConnectionTracker
+	var stats *boxapi.SbV2rayServer
+	if len(in.StatsOutbounds) > 0 {
+		stats = boxapi.NewSbV2rayServer(option.V2RayStatsServiceOptions{
+			Enabled:   true,
+			Outbounds: in.StatsOutbounds,
+		})
+		tracker = stats.StatsService()
+	}
+	instance, instance_cancel, err = boxapi.Create([]byte(in.CoreConfig), tracker)
+	if err == nil {
+		s.stats = stats
 	}
 
 	return
@@ -79,6 +77,7 @@ func (s *server) Stop(ctx context.Context, in *gen.EmptyReq) (out *gen.ErrorResp
 	instance.Close()
 
 	instance = nil
+	s.stats = nil
 
 	return
 }
@@ -98,7 +97,7 @@ func (s *server) Test(ctx context.Context, in *gen.TestReq) (out *gen.TestResp, 
 		var cancel context.CancelFunc
 		if in.Config != nil {
 			// Test instance
-			i, cancel, err = boxmain.Create([]byte(in.Config.CoreConfig))
+			i, cancel, err = boxapi.Create([]byte(in.Config.CoreConfig), nil)
 			if i != nil {
 				defer i.Close()
 				defer cancel()
@@ -118,7 +117,7 @@ func (s *server) Test(ctx context.Context, in *gen.TestReq) (out *gen.TestResp, 
 	} else if in.Mode == gen.TestMode_TcpPing {
 		out.Ms, err = speedtest.TcpPing(in.Address, in.Timeout)
 	} else if in.Mode == gen.TestMode_FullTest {
-		i, cancel, err := boxmain.Create([]byte(in.Config.CoreConfig))
+		i, cancel, err := boxapi.Create([]byte(in.Config.CoreConfig), nil)
 		if i != nil {
 			defer i.Close()
 			defer cancel()
@@ -134,11 +133,8 @@ func (s *server) Test(ctx context.Context, in *gen.TestReq) (out *gen.TestResp, 
 
 func (s *server) QueryStats(ctx context.Context, in *gen.QueryStatsReq) (out *gen.QueryStatsResp, _ error) {
 	out = &gen.QueryStatsResp{}
-
-	if instance != nil {
-		if ss, ok := instance.Router().V2RayServer().(*boxapi.SbV2rayServer); ok {
-			out.Traffic = ss.QueryStats(fmt.Sprintf("outbound>>>%s>>>traffic>>>%s", in.Tag, in.Direct))
-		}
+	if s.stats != nil {
+		out.Traffic = s.stats.QueryStats(fmt.Sprintf("outbound>>>%s>>>traffic>>>%s", in.Tag, in.Direct))
 	}
 
 	return

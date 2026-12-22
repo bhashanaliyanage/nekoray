@@ -1,0 +1,1605 @@
+diff --git a/cmd/sing-box/cmd.go b/cmd/sing-box/cmd.go
+index e635f5c..5ed639c 100644
+--- a/cmd/sing-box/cmd.go
++++ b/cmd/sing-box/cmd.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api.go b/cmd/sing-box/cmd_api.go
+index dea0073..28d7aec 100644
+--- a/cmd/sing-box/cmd_api.go
++++ b/cmd/sing-box/cmd_api.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_connection.go b/cmd/sing-box/cmd_api_connection.go
+index 80b1f7d..71fa5ab 100644
+--- a/cmd/sing-box/cmd_api_connection.go
++++ b/cmd/sing-box/cmd_api_connection.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"time"
+diff --git a/cmd/sing-box/cmd_api_connection_close.go b/cmd/sing-box/cmd_api_connection_close.go
+index 892a055..f12386a 100644
+--- a/cmd/sing-box/cmd_api_connection_close.go
++++ b/cmd/sing-box/cmd_api_connection_close.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_connection_list.go b/cmd/sing-box/cmd_api_connection_list.go
+index 2859570..5e54b9e 100644
+--- a/cmd/sing-box/cmd_api_connection_list.go
++++ b/cmd/sing-box/cmd_api_connection_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"slices"
+diff --git a/cmd/sing-box/cmd_api_connection_show.go b/cmd/sing-box/cmd_api_connection_show.go
+index 1bffe3d..83b48b9 100644
+--- a/cmd/sing-box/cmd_api_connection_show.go
++++ b/cmd/sing-box/cmd_api_connection_show.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"strings"
+diff --git a/cmd/sing-box/cmd_api_group.go b/cmd/sing-box/cmd_api_group.go
+index 6e0b63f..d54bba5 100644
+--- a/cmd/sing-box/cmd_api_group.go
++++ b/cmd/sing-box/cmd_api_group.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_group_list.go b/cmd/sing-box/cmd_api_group_list.go
+index 2366623..d100336 100644
+--- a/cmd/sing-box/cmd_api_group_list.go
++++ b/cmd/sing-box/cmd_api_group_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/spf13/cobra"
+diff --git a/cmd/sing-box/cmd_api_group_select.go b/cmd/sing-box/cmd_api_group_select.go
+index 7ea725c..92e4093 100644
+--- a/cmd/sing-box/cmd_api_group_select.go
++++ b/cmd/sing-box/cmd_api_group_select.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_group_show.go b/cmd/sing-box/cmd_api_group_show.go
+index 86de1fe..1596afe 100644
+--- a/cmd/sing-box/cmd_api_group_show.go
++++ b/cmd/sing-box/cmd_api_group_show.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	E "github.com/sagernet/sing/common/exceptions"
+diff --git a/cmd/sing-box/cmd_api_group_urltest.go b/cmd/sing-box/cmd_api_group_urltest.go
+index 2dbc59f..2489ac2 100644
+--- a/cmd/sing-box/cmd_api_group_urltest.go
++++ b/cmd/sing-box/cmd_api_group_urltest.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_logs.go b/cmd/sing-box/cmd_api_logs.go
+index 5e196c9..f5d0160 100644
+--- a/cmd/sing-box/cmd_api_logs.go
++++ b/cmd/sing-box/cmd_api_logs.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_mode.go b/cmd/sing-box/cmd_api_mode.go
+index e8b4da6..0f10836 100644
+--- a/cmd/sing-box/cmd_api_mode.go
++++ b/cmd/sing-box/cmd_api_mode.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_mode_list.go b/cmd/sing-box/cmd_api_mode_list.go
+index 17badee..899d497 100644
+--- a/cmd/sing-box/cmd_api_mode_list.go
++++ b/cmd/sing-box/cmd_api_mode_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_mode_set.go b/cmd/sing-box/cmd_api_mode_set.go
+index 025e3b3..7a67e7f 100644
+--- a/cmd/sing-box/cmd_api_mode_set.go
++++ b/cmd/sing-box/cmd_api_mode_set.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_networkquality.go b/cmd/sing-box/cmd_api_networkquality.go
+index f0b69bb..659e860 100644
+--- a/cmd/sing-box/cmd_api_networkquality.go
++++ b/cmd/sing-box/cmd_api_networkquality.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"fmt"
+diff --git a/cmd/sing-box/cmd_api_openconnect.go b/cmd/sing-box/cmd_api_openconnect.go
+index 041b5fa..60b2c9e 100644
+--- a/cmd/sing-box/cmd_api_openconnect.go
++++ b/cmd/sing-box/cmd_api_openconnect.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openconnect_auth.go b/cmd/sing-box/cmd_api_openconnect_auth.go
+index 12c67a5..778d326 100644
+--- a/cmd/sing-box/cmd_api_openconnect_auth.go
++++ b/cmd/sing-box/cmd_api_openconnect_auth.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openconnect_auth_browser.go b/cmd/sing-box/cmd_api_openconnect_auth_browser.go
+index 67a5204..e7618db 100644
+--- a/cmd/sing-box/cmd_api_openconnect_auth_browser.go
++++ b/cmd/sing-box/cmd_api_openconnect_auth_browser.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openconnect_cancel.go b/cmd/sing-box/cmd_api_openconnect_cancel.go
+index a09b376..eebc954 100644
+--- a/cmd/sing-box/cmd_api_openconnect_cancel.go
++++ b/cmd/sing-box/cmd_api_openconnect_cancel.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openconnect_openvpn.go b/cmd/sing-box/cmd_api_openconnect_openvpn.go
+index 260b98b..7bab01b 100644
+--- a/cmd/sing-box/cmd_api_openconnect_openvpn.go
++++ b/cmd/sing-box/cmd_api_openconnect_openvpn.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openconnect_status.go b/cmd/sing-box/cmd_api_openconnect_status.go
+index 912c971..0b6fc45 100644
+--- a/cmd/sing-box/cmd_api_openconnect_status.go
++++ b/cmd/sing-box/cmd_api_openconnect_status.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openvpn.go b/cmd/sing-box/cmd_api_openvpn.go
+index e9fc203..c8081b1 100644
+--- a/cmd/sing-box/cmd_api_openvpn.go
++++ b/cmd/sing-box/cmd_api_openvpn.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openvpn_auth.go b/cmd/sing-box/cmd_api_openvpn_auth.go
+index f975551..fc36f00 100644
+--- a/cmd/sing-box/cmd_api_openvpn_auth.go
++++ b/cmd/sing-box/cmd_api_openvpn_auth.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openvpn_cancel.go b/cmd/sing-box/cmd_api_openvpn_cancel.go
+index db0ab08..e8fad6e 100644
+--- a/cmd/sing-box/cmd_api_openvpn_cancel.go
++++ b/cmd/sing-box/cmd_api_openvpn_cancel.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_openvpn_status.go b/cmd/sing-box/cmd_api_openvpn_status.go
+index 735aa04..11f5f7b 100644
+--- a/cmd/sing-box/cmd_api_openvpn_status.go
++++ b/cmd/sing-box/cmd_api_openvpn_status.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_outbounds.go b/cmd/sing-box/cmd_api_outbounds.go
+index b8840fd..666948e 100644
+--- a/cmd/sing-box/cmd_api_outbounds.go
++++ b/cmd/sing-box/cmd_api_outbounds.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	F "github.com/sagernet/sing/common/format"
+diff --git a/cmd/sing-box/cmd_api_output.go b/cmd/sing-box/cmd_api_output.go
+index f56dca3..c412f79 100644
+--- a/cmd/sing-box/cmd_api_output.go
++++ b/cmd/sing-box/cmd_api_output.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_status.go b/cmd/sing-box/cmd_api_status.go
+index 2ac0c0d..1ebf0fe 100644
+--- a/cmd/sing-box/cmd_api_status.go
++++ b/cmd/sing-box/cmd_api_status.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_stun.go b/cmd/sing-box/cmd_api_stun.go
+index 0fd54bd..2d845a5 100644
+--- a/cmd/sing-box/cmd_api_stun.go
++++ b/cmd/sing-box/cmd_api_stun.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"fmt"
+diff --git a/cmd/sing-box/cmd_api_tailscale.go b/cmd/sing-box/cmd_api_tailscale.go
+index 2511c28..71a40d0 100644
+--- a/cmd/sing-box/cmd_api_tailscale.go
++++ b/cmd/sing-box/cmd_api_tailscale.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_tailscale_certificate.go b/cmd/sing-box/cmd_api_tailscale_certificate.go
+index 7fda2ae..9deebfe 100644
+--- a/cmd/sing-box/cmd_api_tailscale_certificate.go
++++ b/cmd/sing-box/cmd_api_tailscale_certificate.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/spf13/cobra"
+diff --git a/cmd/sing-box/cmd_api_tailscale_certificate_export.go b/cmd/sing-box/cmd_api_tailscale_certificate_export.go
+index 57369b9..d4cf720 100644
+--- a/cmd/sing-box/cmd_api_tailscale_certificate_export.go
++++ b/cmd/sing-box/cmd_api_tailscale_certificate_export.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_tailscale_certificate_list.go b/cmd/sing-box/cmd_api_tailscale_certificate_list.go
+index b9e507e..d633aa0 100644
+--- a/cmd/sing-box/cmd_api_tailscale_certificate_list.go
++++ b/cmd/sing-box/cmd_api_tailscale_certificate_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/spf13/cobra"
+diff --git a/cmd/sing-box/cmd_api_tailscale_exit_node.go b/cmd/sing-box/cmd_api_tailscale_exit_node.go
+index d056a64..c89d4d4 100644
+--- a/cmd/sing-box/cmd_api_tailscale_exit_node.go
++++ b/cmd/sing-box/cmd_api_tailscale_exit_node.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_tailscale_exit_node_clear.go b/cmd/sing-box/cmd_api_tailscale_exit_node_clear.go
+index 276a76d..3300153 100644
+--- a/cmd/sing-box/cmd_api_tailscale_exit_node_clear.go
++++ b/cmd/sing-box/cmd_api_tailscale_exit_node_clear.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_tailscale_exit_node_list.go b/cmd/sing-box/cmd_api_tailscale_exit_node_list.go
+index 6c1b219..651fcb6 100644
+--- a/cmd/sing-box/cmd_api_tailscale_exit_node_list.go
++++ b/cmd/sing-box/cmd_api_tailscale_exit_node_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing/common"
+diff --git a/cmd/sing-box/cmd_api_tailscale_exit_node_set.go b/cmd/sing-box/cmd_api_tailscale_exit_node_set.go
+index 29d4c74..b13aaa5 100644
+--- a/cmd/sing-box/cmd_api_tailscale_exit_node_set.go
++++ b/cmd/sing-box/cmd_api_tailscale_exit_node_set.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_tailscale_logout.go b/cmd/sing-box/cmd_api_tailscale_logout.go
+index cfab0a4..f1c9a74 100644
+--- a/cmd/sing-box/cmd_api_tailscale_logout.go
++++ b/cmd/sing-box/cmd_api_tailscale_logout.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_tailscale_peer.go b/cmd/sing-box/cmd_api_tailscale_peer.go
+index 43cc0c1..7f9df13 100644
+--- a/cmd/sing-box/cmd_api_tailscale_peer.go
++++ b/cmd/sing-box/cmd_api_tailscale_peer.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"net/netip"
+diff --git a/cmd/sing-box/cmd_api_tailscale_peer_list.go b/cmd/sing-box/cmd_api_tailscale_peer_list.go
+index eadbeb5..40b545a 100644
+--- a/cmd/sing-box/cmd_api_tailscale_peer_list.go
++++ b/cmd/sing-box/cmd_api_tailscale_peer_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/spf13/cobra"
+diff --git a/cmd/sing-box/cmd_api_tailscale_peer_show.go b/cmd/sing-box/cmd_api_tailscale_peer_show.go
+index 4aefa6a..4fcfe76 100644
+--- a/cmd/sing-box/cmd_api_tailscale_peer_show.go
++++ b/cmd/sing-box/cmd_api_tailscale_peer_show.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"strings"
+diff --git a/cmd/sing-box/cmd_api_tailscale_ping.go b/cmd/sing-box/cmd_api_tailscale_ping.go
+index be717d7..18cc24b 100644
+--- a/cmd/sing-box/cmd_api_tailscale_ping.go
++++ b/cmd/sing-box/cmd_api_tailscale_ping.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_tailscale_ssh.go b/cmd/sing-box/cmd_api_tailscale_ssh.go
+index f6bbcc4..c393f63 100644
+--- a/cmd/sing-box/cmd_api_tailscale_ssh.go
++++ b/cmd/sing-box/cmd_api_tailscale_ssh.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os/exec"
+diff --git a/cmd/sing-box/cmd_api_tailscale_ssh_unix.go b/cmd/sing-box/cmd_api_tailscale_ssh_unix.go
+index 509d49b..6747bd0 100644
+--- a/cmd/sing-box/cmd_api_tailscale_ssh_unix.go
++++ b/cmd/sing-box/cmd_api_tailscale_ssh_unix.go
+@@ -1,6 +1,6 @@
+ //go:build !windows
+ 
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_tailscale_ssh_windows.go b/cmd/sing-box/cmd_api_tailscale_ssh_windows.go
+index 709f530..b9a0c72 100644
+--- a/cmd/sing-box/cmd_api_tailscale_ssh_windows.go
++++ b/cmd/sing-box/cmd_api_tailscale_ssh_windows.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"errors"
+diff --git a/cmd/sing-box/cmd_api_tailscale_status.go b/cmd/sing-box/cmd_api_tailscale_status.go
+index 6199048..d1a3827 100644
+--- a/cmd/sing-box/cmd_api_tailscale_status.go
++++ b/cmd/sing-box/cmd_api_tailscale_status.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_api_tailscale_taildrop.go b/cmd/sing-box/cmd_api_tailscale_taildrop.go
+index a3f794b..20c2424 100644
+--- a/cmd/sing-box/cmd_api_tailscale_taildrop.go
++++ b/cmd/sing-box/cmd_api_tailscale_taildrop.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_tailscale_taildrop_delete.go b/cmd/sing-box/cmd_api_tailscale_taildrop_delete.go
+index 4c51c1d..d8e14b3 100644
+--- a/cmd/sing-box/cmd_api_tailscale_taildrop_delete.go
++++ b/cmd/sing-box/cmd_api_tailscale_taildrop_delete.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/daemon"
+diff --git a/cmd/sing-box/cmd_api_tailscale_taildrop_get.go b/cmd/sing-box/cmd_api_tailscale_taildrop_get.go
+index 88aa2f0..1319d30 100644
+--- a/cmd/sing-box/cmd_api_tailscale_taildrop_get.go
++++ b/cmd/sing-box/cmd_api_tailscale_taildrop_get.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"io"
+diff --git a/cmd/sing-box/cmd_api_tailscale_taildrop_list.go b/cmd/sing-box/cmd_api_tailscale_taildrop_list.go
+index e51d66f..8d553cc 100644
+--- a/cmd/sing-box/cmd_api_tailscale_taildrop_list.go
++++ b/cmd/sing-box/cmd_api_tailscale_taildrop_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/spf13/cobra"
+diff --git a/cmd/sing-box/cmd_api_tailscale_taildrop_send.go b/cmd/sing-box/cmd_api_tailscale_taildrop_send.go
+index 022833d..d081031 100644
+--- a/cmd/sing-box/cmd_api_tailscale_taildrop_send.go
++++ b/cmd/sing-box/cmd_api_tailscale_taildrop_send.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"io"
+diff --git a/cmd/sing-box/cmd_api_tailscale_taildrop_targets.go b/cmd/sing-box/cmd_api_tailscale_taildrop_targets.go
+index 4014470..6eef536 100644
+--- a/cmd/sing-box/cmd_api_tailscale_taildrop_targets.go
++++ b/cmd/sing-box/cmd_api_tailscale_taildrop_targets.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	E "github.com/sagernet/sing/common/exceptions"
+diff --git a/cmd/sing-box/cmd_api_usbip.go b/cmd/sing-box/cmd_api_usbip.go
+index 1deab7f..d591970 100644
+--- a/cmd/sing-box/cmd_api_usbip.go
++++ b/cmd/sing-box/cmd_api_usbip.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/spf13/cobra"
+diff --git a/cmd/sing-box/cmd_api_usbip_local.go b/cmd/sing-box/cmd_api_usbip_local.go
+index 1fd884b..dd56036 100644
+--- a/cmd/sing-box/cmd_api_usbip_local.go
++++ b/cmd/sing-box/cmd_api_usbip_local.go
+@@ -1,6 +1,6 @@
+ //go:build with_usbip && (linux || (darwin && cgo) || windows)
+ 
+-package main
++package singboxcmd
+ 
+ import (
+ 	"cmp"
+diff --git a/cmd/sing-box/cmd_api_usbip_share.go b/cmd/sing-box/cmd_api_usbip_share.go
+index 23b9c11..cebb022 100644
+--- a/cmd/sing-box/cmd_api_usbip_share.go
++++ b/cmd/sing-box/cmd_api_usbip_share.go
+@@ -1,6 +1,6 @@
+ //go:build with_usbip && (linux || (darwin && cgo) || windows)
+ 
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_usbip_status.go b/cmd/sing-box/cmd_api_usbip_status.go
+index 9ba93f5..ca4031c 100644
+--- a/cmd/sing-box/cmd_api_usbip_status.go
++++ b/cmd/sing-box/cmd_api_usbip_status.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_api_usbip_stub.go b/cmd/sing-box/cmd_api_usbip_stub.go
+index 32f6176..4730828 100644
+--- a/cmd/sing-box/cmd_api_usbip_stub.go
++++ b/cmd/sing-box/cmd_api_usbip_stub.go
+@@ -1,6 +1,6 @@
+ //go:build !with_usbip || !(linux || (darwin && cgo) || windows)
+ 
+-package main
++package singboxcmd
+ 
+ import (
+ 	E "github.com/sagernet/sing/common/exceptions"
+diff --git a/cmd/sing-box/cmd_api_version.go b/cmd/sing-box/cmd_api_version.go
+index 4615435..e068a2b 100644
+--- a/cmd/sing-box/cmd_api_version.go
++++ b/cmd/sing-box/cmd_api_version.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_check.go b/cmd/sing-box/cmd_check.go
+index ac9d41c..52f41b5 100644
+--- a/cmd/sing-box/cmd_check.go
++++ b/cmd/sing-box/cmd_check.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_format.go b/cmd/sing-box/cmd_format.go
+index b44877b..0ae5657 100644
+--- a/cmd/sing-box/cmd_format.go
++++ b/cmd/sing-box/cmd_format.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"bytes"
+diff --git a/cmd/sing-box/cmd_generate.go b/cmd/sing-box/cmd_generate.go
+index 74d64c5..98d530e 100644
+--- a/cmd/sing-box/cmd_generate.go
++++ b/cmd/sing-box/cmd_generate.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"crypto/rand"
+diff --git a/cmd/sing-box/cmd_generate_ech.go b/cmd/sing-box/cmd_generate_ech.go
+index 7942d58..78dea43 100644
+--- a/cmd/sing-box/cmd_generate_ech.go
++++ b/cmd/sing-box/cmd_generate_ech.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_generate_tls.go b/cmd/sing-box/cmd_generate_tls.go
+index 4cd4060..f14ed72 100644
+--- a/cmd/sing-box/cmd_generate_tls.go
++++ b/cmd/sing-box/cmd_generate_tls.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_generate_vapid.go b/cmd/sing-box/cmd_generate_vapid.go
+index e83e6d8..5101e56 100644
+--- a/cmd/sing-box/cmd_generate_vapid.go
++++ b/cmd/sing-box/cmd_generate_vapid.go
+@@ -1,6 +1,6 @@
+ //go:build go1.20
+ 
+-package main
++package singboxcmd
+ 
+ import (
+ 	"crypto/ecdh"
+diff --git a/cmd/sing-box/cmd_generate_wireguard.go b/cmd/sing-box/cmd_generate_wireguard.go
+index 087e74b..590f8c0 100644
+--- a/cmd/sing-box/cmd_generate_wireguard.go
++++ b/cmd/sing-box/cmd_generate_wireguard.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"encoding/base64"
+diff --git a/cmd/sing-box/cmd_geoip.go b/cmd/sing-box/cmd_geoip.go
+index dbbbff1..12b3e44 100644
+--- a/cmd/sing-box/cmd_geoip.go
++++ b/cmd/sing-box/cmd_geoip.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/log"
+diff --git a/cmd/sing-box/cmd_geoip_export.go b/cmd/sing-box/cmd_geoip_export.go
+index 6f59b4d..8bae41e 100644
+--- a/cmd/sing-box/cmd_geoip_export.go
++++ b/cmd/sing-box/cmd_geoip_export.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"io"
+diff --git a/cmd/sing-box/cmd_geoip_list.go b/cmd/sing-box/cmd_geoip_list.go
+index 54dd426..b117f92 100644
+--- a/cmd/sing-box/cmd_geoip_list.go
++++ b/cmd/sing-box/cmd_geoip_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_geoip_lookup.go b/cmd/sing-box/cmd_geoip_lookup.go
+index d5157bb..8b05ee2 100644
+--- a/cmd/sing-box/cmd_geoip_lookup.go
++++ b/cmd/sing-box/cmd_geoip_lookup.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"net/netip"
+diff --git a/cmd/sing-box/cmd_geosite.go b/cmd/sing-box/cmd_geosite.go
+index 95db935..0233002 100644
+--- a/cmd/sing-box/cmd_geosite.go
++++ b/cmd/sing-box/cmd_geosite.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/common/geosite"
+diff --git a/cmd/sing-box/cmd_geosite_export.go b/cmd/sing-box/cmd_geosite_export.go
+index 573cc1d..f150c7d 100644
+--- a/cmd/sing-box/cmd_geosite_export.go
++++ b/cmd/sing-box/cmd_geosite_export.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"io"
+diff --git a/cmd/sing-box/cmd_geosite_list.go b/cmd/sing-box/cmd_geosite_list.go
+index cedb7ad..6da5759 100644
+--- a/cmd/sing-box/cmd_geosite_list.go
++++ b/cmd/sing-box/cmd_geosite_list.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_geosite_lookup.go b/cmd/sing-box/cmd_geosite_lookup.go
+index f648ce6..15e87a1 100644
+--- a/cmd/sing-box/cmd_geosite_lookup.go
++++ b/cmd/sing-box/cmd_geosite_lookup.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/cmd_geosite_matcher.go b/cmd/sing-box/cmd_geosite_matcher.go
+index 791dba2..40ebdf9 100644
+--- a/cmd/sing-box/cmd_geosite_matcher.go
++++ b/cmd/sing-box/cmd_geosite_matcher.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"regexp"
+diff --git a/cmd/sing-box/cmd_merge.go b/cmd/sing-box/cmd_merge.go
+index dc7f25d..b5e9b74 100644
+--- a/cmd/sing-box/cmd_merge.go
++++ b/cmd/sing-box/cmd_merge.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"bytes"
+diff --git a/cmd/sing-box/cmd_netns_holder.go b/cmd/sing-box/cmd_netns_holder.go
+index 5851567..a0ee4db 100644
+--- a/cmd/sing-box/cmd_netns_holder.go
++++ b/cmd/sing-box/cmd_netns_holder.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/sagernet/sing-box/common/netns"
+diff --git a/cmd/sing-box/cmd_rule_set.go b/cmd/sing-box/cmd_rule_set.go
+index 242ea8b..503b37b 100644
+--- a/cmd/sing-box/cmd_rule_set.go
++++ b/cmd/sing-box/cmd_rule_set.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"github.com/spf13/cobra"
+diff --git a/cmd/sing-box/cmd_rule_set_compile.go b/cmd/sing-box/cmd_rule_set_compile.go
+index e2cbefc..c440a87 100644
+--- a/cmd/sing-box/cmd_rule_set_compile.go
++++ b/cmd/sing-box/cmd_rule_set_compile.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"io"
+diff --git a/cmd/sing-box/cmd_rule_set_convert.go b/cmd/sing-box/cmd_rule_set_convert.go
+index f4f8d2c..eb6df74 100644
+--- a/cmd/sing-box/cmd_rule_set_convert.go
++++ b/cmd/sing-box/cmd_rule_set_convert.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"io"
+diff --git a/cmd/sing-box/cmd_rule_set_decompile.go b/cmd/sing-box/cmd_rule_set_decompile.go
+index 6fc43d4..500154b 100644
+--- a/cmd/sing-box/cmd_rule_set_decompile.go
++++ b/cmd/sing-box/cmd_rule_set_decompile.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"io"
+diff --git a/cmd/sing-box/cmd_rule_set_format.go b/cmd/sing-box/cmd_rule_set_format.go
+index 6276204..09445b1 100644
+--- a/cmd/sing-box/cmd_rule_set_format.go
++++ b/cmd/sing-box/cmd_rule_set_format.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"bytes"
+diff --git a/cmd/sing-box/cmd_rule_set_match.go b/cmd/sing-box/cmd_rule_set_match.go
+index e3dc19b..7272b4c 100644
+--- a/cmd/sing-box/cmd_rule_set_match.go
++++ b/cmd/sing-box/cmd_rule_set_match.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"bytes"
+diff --git a/cmd/sing-box/cmd_rule_set_merge.go b/cmd/sing-box/cmd_rule_set_merge.go
+index 7c8f7a5..0a0882b 100644
+--- a/cmd/sing-box/cmd_rule_set_merge.go
++++ b/cmd/sing-box/cmd_rule_set_merge.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"bytes"
+diff --git a/cmd/sing-box/cmd_rule_set_upgrade.go b/cmd/sing-box/cmd_rule_set_upgrade.go
+index 3d77a1d..71f845e 100644
+--- a/cmd/sing-box/cmd_rule_set_upgrade.go
++++ b/cmd/sing-box/cmd_rule_set_upgrade.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"bytes"
+diff --git a/cmd/sing-box/cmd_run.go b/cmd/sing-box/cmd_run.go
+index ed1c009..3380ee5 100644
+--- a/cmd/sing-box/cmd_run.go
++++ b/cmd/sing-box/cmd_run.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+@@ -13,6 +13,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/sagernet/sing-box"
++	"github.com/sagernet/sing-box/boxapi"
+ 	C "github.com/sagernet/sing-box/constant"
+ 	"github.com/sagernet/sing-box/experimental/deprecated"
+ 	"github.com/sagernet/sing-box/log"
+@@ -59,6 +60,10 @@ func readConfigAt(ctx context.Context, path string) (*OptionsEntry, error) {
+ 	if err != nil {
+ 		return nil, E.Cause(err, "read config at ", path)
+ 	}
++	configContent, err = boxapi.MigrateGeneratedConfig(configContent)
++	if err != nil {
++		return nil, E.Cause(err, "migrate config at ", path)
++	}
+ 	options, err := json.UnmarshalExtendedContext[option.Options](ctx, configContent)
+ 	if err != nil {
+ 		return nil, E.Cause(err, "decode config at ", path)
+diff --git a/cmd/sing-box/cmd_run_userns_linux.go b/cmd/sing-box/cmd_run_userns_linux.go
+index 33ff32b..be58cca 100644
+--- a/cmd/sing-box/cmd_run_userns_linux.go
++++ b/cmd/sing-box/cmd_run_userns_linux.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"bytes"
+diff --git a/cmd/sing-box/cmd_run_userns_other.go b/cmd/sing-box/cmd_run_userns_other.go
+index cb0301b..582b5fd 100644
+--- a/cmd/sing-box/cmd_run_userns_other.go
++++ b/cmd/sing-box/cmd_run_userns_other.go
+@@ -1,6 +1,6 @@
+ //go:build !linux
+ 
+-package main
++package singboxcmd
+ 
+ import "github.com/sagernet/sing-box/option"
+ 
+diff --git a/cmd/sing-box/cmd_schema.go b/cmd/sing-box/cmd_schema.go
+index 7353812..22375be 100644
+--- a/cmd/sing-box/cmd_schema.go
++++ b/cmd/sing-box/cmd_schema.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_tools.go b/cmd/sing-box/cmd_tools.go
+index d187af1..822c2dd 100644
+--- a/cmd/sing-box/cmd_tools.go
++++ b/cmd/sing-box/cmd_tools.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"errors"
+diff --git a/cmd/sing-box/cmd_tools_connect.go b/cmd/sing-box/cmd_tools_connect.go
+index d352d53..3a17426 100644
+--- a/cmd/sing-box/cmd_tools_connect.go
++++ b/cmd/sing-box/cmd_tools_connect.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_tools_fetch.go b/cmd/sing-box/cmd_tools_fetch.go
+index 5ee3b87..fabdec8 100644
+--- a/cmd/sing-box/cmd_tools_fetch.go
++++ b/cmd/sing-box/cmd_tools_fetch.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_tools_fetch_http3.go b/cmd/sing-box/cmd_tools_fetch_http3.go
+index f87450b..96bc6f8 100644
+--- a/cmd/sing-box/cmd_tools_fetch_http3.go
++++ b/cmd/sing-box/cmd_tools_fetch_http3.go
+@@ -1,6 +1,6 @@
+ //go:build with_quic
+ 
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_tools_fetch_http3_stub.go b/cmd/sing-box/cmd_tools_fetch_http3_stub.go
+index ae13f54..7d180e4 100644
+--- a/cmd/sing-box/cmd_tools_fetch_http3_stub.go
++++ b/cmd/sing-box/cmd_tools_fetch_http3_stub.go
+@@ -1,6 +1,6 @@
+ //go:build !with_quic
+ 
+-package main
++package singboxcmd
+ 
+ import (
+ 	"net/url"
+diff --git a/cmd/sing-box/cmd_tools_networkquality.go b/cmd/sing-box/cmd_tools_networkquality.go
+index 5f63571..f77aa81 100644
+--- a/cmd/sing-box/cmd_tools_networkquality.go
++++ b/cmd/sing-box/cmd_tools_networkquality.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"fmt"
+diff --git a/cmd/sing-box/cmd_tools_stun.go b/cmd/sing-box/cmd_tools_stun.go
+index f13086c..2d8ab79 100644
+--- a/cmd/sing-box/cmd_tools_stun.go
++++ b/cmd/sing-box/cmd_tools_stun.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"fmt"
+diff --git a/cmd/sing-box/cmd_tools_synctime.go b/cmd/sing-box/cmd_tools_synctime.go
+index 09d487e..e112c2d 100644
+--- a/cmd/sing-box/cmd_tools_synctime.go
++++ b/cmd/sing-box/cmd_tools_synctime.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"context"
+diff --git a/cmd/sing-box/cmd_version.go b/cmd/sing-box/cmd_version.go
+index ab5ada2..0888c96 100644
+--- a/cmd/sing-box/cmd_version.go
++++ b/cmd/sing-box/cmd_version.go
+@@ -1,4 +1,4 @@
+-package main
++package singboxcmd
+ 
+ import (
+ 	"os"
+diff --git a/cmd/sing-box/generate_completions.go b/cmd/sing-box/generate_completions.go
+index 51ebc31..92a280e 100644
+--- a/cmd/sing-box/generate_completions.go
++++ b/cmd/sing-box/generate_completions.go
+@@ -1,6 +1,6 @@
+ //go:build generate_completions
+ 
+-package main
++package singboxcmd
+ 
+ import "github.com/sagernet/sing-box/log"
+ 
+diff --git a/cmd/sing-box/main.go b/cmd/sing-box/main.go
+index 837d3f5..fa29e96 100644
+--- a/cmd/sing-box/main.go
++++ b/cmd/sing-box/main.go
+@@ -1,10 +1,11 @@
+ //go:build !generate_completions
+ 
+-package main
++package singboxcmd
+ 
+ import "github.com/sagernet/sing-box/log"
+ 
+-func main() {
++// Main runs the Sing-box command line.
++func Main() {
+ 	if err := mainCommand.Execute(); err != nil {
+ 		log.Fatal(err)
+ 	}
+diff --git a/dns/client.go b/dns/client.go
+index 9883918..ff6d43a 100644
+--- a/dns/client.go
++++ b/dns/client.go
+@@ -274,6 +274,7 @@ func (c *Client) beginExchange(ctx context.Context, transport adapter.DNSTranspo
+ 		}
+ 		return nil, FixedResponseStatus(message, dns.RcodeSuccess), exchangeDone, nil
+ 	}
++	c.logger.DebugContext(ctx, "selected DNS server ", transport.Tag(), " for ", FormatQuestion(message.Question[0].String()))
+ 	isSimpleRequest := len(message.Question) == 1 &&
+ 		len(message.Ns) == 0 &&
+ 		(len(message.Extra) == 0 || len(message.Extra) == 1 &&
+diff --git a/boxapi/config.go b/boxapi/config.go
+new file mode 100755
+index 0000000..707c56b
+--- /dev/null
++++ b/boxapi/config.go
+@@ -0,0 +1,184 @@
++package boxapi
++
++import (
++	"encoding/json"
++	"fmt"
++	"net"
++	"net/url"
++	"strconv"
++	"strings"
++
++	singjson "github.com/sagernet/sing/common/json"
++)
++
++type configObject = map[string]any
++
++func objects(object configObject, key string) []any {
++	items, _ := object[key].([]any)
++	return items
++}
++
++// MigrateGeneratedConfig upgrades legacy configuration generated by NekoRay.
++func MigrateGeneratedConfig(input []byte) ([]byte, error) {
++	config, err := singjson.UnmarshalExtended[configObject](input)
++	if err != nil {
++		// Let Sing-box handle extended JSON and report syntax errors.
++		return input, nil
++	}
++	dns, _ := config["dns"].(configObject)
++	legacy := false
++	for _, entry := range objects(dns, "servers") {
++		server, _ := entry.(configObject)
++		if server["address"] != nil && (server["tag"] == "dns-local" ||
++			(server["tag"] == "dns-remote" && server["detour"] == "neko-socks")) {
++			legacy = true
++		}
++	}
++	if !legacy {
++		return input, nil
++	}
++
++	route, _ := config["route"].(configObject)
++	if route == nil {
++		route = configObject{}
++		config["route"] = route
++	}
++	var servers, dnsRules, outbounds, routeRules []any
++	strategies := make(map[string]any)
++	for _, entry := range objects(dns, "servers") {
++		server, _ := entry.(configObject)
++		address, ok := server["address"].(string)
++		if !ok {
++			servers = append(servers, entry)
++			continue
++		}
++		tag, _ := server["tag"].(string)
++		if strategy, ok := server["strategy"].(string); ok && strategy != "" {
++			strategies[tag] = strategy
++		}
++		delete(server, "strategy")
++		delete(server, "address")
++		resolver := server["address_resolver"]
++		delete(server, "address_resolver")
++		switch address {
++		case "rcode://success":
++			continue
++		case "fakeip":
++			fake, _ := dns["fakeip"].(configObject)
++			server["type"] = "fakeip"
++			for _, key := range []string{"inet4_range", "inet6_range"} {
++				if value, exists := fake[key]; exists {
++					server[key] = value
++				}
++			}
++		case "local":
++			server["type"] = "local"
++		default:
++			if !strings.Contains(address, "://") {
++				address = "udp://" + address
++			}
++			u, err := url.Parse(address)
++			if err != nil || u.Hostname() == "" {
++				return nil, fmt.Errorf("cannot migrate DNS server %q", tag)
++			}
++			server["type"], server["server"] = u.Scheme, u.Hostname()
++			if port := u.Port(); port != "" {
++				number, err := strconv.ParseUint(port, 10, 16)
++				if err != nil {
++					return nil, fmt.Errorf("cannot migrate DNS port for %q: %w", tag, err)
++				}
++				server["server_port"] = number
++			}
++			if u.Path != "" {
++				server["path"] = u.Path
++			}
++			if net.ParseIP(u.Hostname()) == nil && resolver != nil {
++				server["domain_resolver"] = resolver
++			}
++		}
++		if server["detour"] == "direct" {
++			delete(server, "detour")
++		}
++		servers = append(servers, server)
++	}
++	delete(dns, "fakeip")
++	dns["servers"] = servers
++	for _, entry := range objects(dns, "rules") {
++		rule, _ := entry.(configObject)
++		tag, _ := rule["server"].(string)
++		if rule["outbound"] == "any" {
++			resolver := configObject{"server": tag}
++			if strategies[tag] != nil {
++				resolver["strategy"] = strategies[tag]
++			}
++			route["default_domain_resolver"] = resolver
++			continue
++		}
++		if tag == "dns-block" {
++			delete(rule, "server")
++			rule["action"], rule["rcode"] = "predefined", "NOERROR"
++		}
++		dnsRules = append(dnsRules, entry)
++	}
++	dns["rules"] = dnsRules
++
++	for _, entry := range objects(config, "outbounds") {
++		outbound, _ := entry.(configObject)
++		if outbound["type"] == "dns" && outbound["tag"] == "dns-out" {
++			continue
++		}
++		if strategy, ok := outbound["domain_strategy"].(string); ok {
++			delete(outbound, "domain_strategy")
++			if strategy != "" && outbound["domain_resolver"] == nil {
++				outbound["domain_resolver"] = configObject{"server": "dns-direct", "strategy": strategy}
++			}
++		}
++		outbounds = append(outbounds, entry)
++	}
++	config["outbounds"] = outbounds
++	for _, entry := range objects(config, "inbounds") {
++		inbound, _ := entry.(configObject)
++		if inbound["type"] == "tun" {
++			for _, field := range []string{"address", "route_address", "route_exclude_address"} {
++				var prefixes []any
++				for _, name := range []string{field, "inet4_" + field, "inet6_" + field} {
++					switch value := inbound[name].(type) {
++					case string:
++						prefixes = append(prefixes, value)
++					case []any:
++						prefixes = append(prefixes, value...)
++					}
++				}
++				if len(prefixes) > 0 {
++					inbound[field] = prefixes
++				}
++				delete(inbound, "inet4_"+field)
++				delete(inbound, "inet6_"+field)
++			}
++		}
++		if inbound["sniff_override_destination"] == true {
++			return nil, fmt.Errorf("Sing-box 1.14 candidate requires sniffing without destination override")
++		}
++		if inbound["sniff"] == true {
++			routeRules = append(routeRules, configObject{"inbound": inbound["tag"], "action": "sniff"})
++		}
++		if strategy, ok := inbound["domain_strategy"].(string); ok && strategy != "" {
++			routeRules = append(routeRules, configObject{"inbound": inbound["tag"], "action": "resolve", "strategy": strategy})
++		}
++		delete(inbound, "sniff")
++		delete(inbound, "sniff_override_destination")
++		delete(inbound, "domain_strategy")
++	}
++	for _, entry := range objects(route, "rules") {
++		rule, _ := entry.(configObject)
++		if rule["outbound"] == "dns-out" {
++			delete(rule, "outbound")
++			rule["action"] = "hijack-dns"
++		}
++		routeRules = append(routeRules, entry)
++	}
++	if len(routeRules) > 0 {
++		route["rules"] = routeRules
++	}
++	return json.Marshal(config)
++}
+diff --git a/boxapi/go_http.go b/boxapi/go_http.go
+new file mode 100755
+index 0000000..476ee80
+--- /dev/null
++++ b/boxapi/go_http.go
+@@ -0,0 +1,29 @@
++package boxapi
++
++import (
++	"context"
++	"net"
++	"net/http"
++	"time"
++
++	box "github.com/sagernet/sing-box"
++)
++
++func CreateProxyHttpClient(box *box.Box) *http.Client {
++	transport := &http.Transport{
++		TLSHandshakeTimeout:   time.Second * 3,
++		ResponseHeaderTimeout: time.Second * 3,
++	}
++
++	if box != nil {
++		transport.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
++			return DialContext(ctx, box, network, addr)
++		}
++	}
++
++	client := &http.Client{
++		Transport: transport,
++	}
++
++	return client
++}
+diff --git a/boxapi/go_net.go b/boxapi/go_net.go
+new file mode 100755
+index 0000000..8b3097b
+--- /dev/null
++++ b/boxapi/go_net.go
+@@ -0,0 +1,19 @@
++package boxapi
++
++import (
++	"context"
++	"net"
++
++	box "github.com/sagernet/sing-box"
++	"github.com/sagernet/sing/common/metadata"
++)
++
++// DialContext connects through the running instance's default outbound.
++func DialContext(ctx context.Context, instance *box.Box, network, address string) (net.Conn, error) {
++	return instance.Outbound().Default().DialContext(ctx, network, metadata.ParseSocksaddr(address))
++}
++
++// DialUDP opens a packet connection through the default outbound.
++func DialUDP(ctx context.Context, instance *box.Box) (net.PacketConn, error) {
++	return instance.Outbound().Default().ListenPacket(ctx, metadata.Socksaddr{})
++}
+diff --git a/boxapi/instance.go b/boxapi/instance.go
+new file mode 100755
+index 0000000..4d98a63
+--- /dev/null
++++ b/boxapi/instance.go
+@@ -0,0 +1,46 @@
++package boxapi
++
++import (
++	"context"
++	"fmt"
++	"github.com/sagernet/sing-box/adapter"
++
++	box "github.com/sagernet/sing-box"
++	"github.com/sagernet/sing-box/include"
++	"github.com/sagernet/sing-box/option"
++	"github.com/sagernet/sing/common/json"
++)
++
++// Create parses the embedded configuration and starts a Sing-box instance.
++// On success the caller owns the instance and its cancellation function.
++func Create(config []byte, tracker adapter.ConnectionTracker) (*box.Box, context.CancelFunc, error) {
++	config, err := MigrateGeneratedConfig(config)
++	if err != nil {
++		return nil, nil, err
++	}
++	ctx, cancel := context.WithCancel(include.Context(context.Background()))
++	options, err := json.UnmarshalExtendedContext[option.Options](ctx, config)
++	if err != nil {
++		cancel()
++		return nil, nil, fmt.Errorf("parse Sing-box config: %w", err)
++	}
++	if options.Log == nil {
++		options.Log = &option.LogOptions{}
++	}
++	options.Log.DisableColor = true
++
++	instance, err := box.New(box.Options{Context: ctx, Options: options})
++	if err != nil {
++		cancel()
++		return nil, nil, fmt.Errorf("create Sing-box instance: %w", err)
++	}
++	if tracker != nil {
++		instance.Router().AppendTracker(tracker)
++	}
++	if err := instance.Start(); err != nil {
++		cancel()
++		_ = instance.Close()
++		return nil, nil, fmt.Errorf("start Sing-box instance: %w", err)
++	}
++	return instance, cancel, nil
++}
+diff --git a/boxapi/v2ray_server.go b/boxapi/v2ray_server.go
+new file mode 100755
+index 0000000..a97e0af
+--- /dev/null
++++ b/boxapi/v2ray_server.go
+@@ -0,0 +1,32 @@
++package boxapi
++
++import (
++	"context"
++
++	"github.com/sagernet/sing-box/adapter"
++	"github.com/sagernet/sing-box/option"
++)
++
++type SbV2rayServer struct {
++	ss *SbStatsService
++}
++
++func NewSbV2rayServer(options option.V2RayStatsServiceOptions) *SbV2rayServer {
++	return &SbV2rayServer{
++		ss: NewSbStatsService(options),
++	}
++}
++
++func (s *SbV2rayServer) Start() error                            { return nil }
++func (s *SbV2rayServer) Close() error                            { return nil }
++func (s *SbV2rayServer) StatsService() adapter.ConnectionTracker { return s.ss }
++
++// NekoRay style API
++
++func (s *SbV2rayServer) QueryStats(name string) int64 {
++	value, err := s.ss.GetStats(context.TODO(), name, true)
++	if err == nil {
++		return value
++	}
++	return 0
++}
+diff --git a/boxapi/v2ray_stats_service.go b/boxapi/v2ray_stats_service.go
+new file mode 100755
+index 0000000..3d953b1
+--- /dev/null
++++ b/boxapi/v2ray_stats_service.go
+@@ -0,0 +1,202 @@
++package boxapi
++
++import (
++	"context"
++	"net"
++	"sync"
++	"sync/atomic"
++	"time"
++
++	"github.com/sagernet/sing-box/adapter"
++	"github.com/sagernet/sing-box/option"
++	"github.com/sagernet/sing-tun"
++	"github.com/sagernet/sing/common/bufio"
++	E "github.com/sagernet/sing/common/exceptions"
++	N "github.com/sagernet/sing/common/network"
++)
++
++type SbStatsService struct {
++	createdAt time.Time
++	inbounds  map[string]bool
++	outbounds map[string]bool
++	users     map[string]bool
++	access    sync.Mutex
++	counters  map[string]*atomic.Int64
++}
++
++func NewSbStatsService(options option.V2RayStatsServiceOptions) *SbStatsService {
++	if !options.Enabled {
++		return nil
++	}
++	inbounds := make(map[string]bool)
++	outbounds := make(map[string]bool)
++	users := make(map[string]bool)
++	for _, inbound := range options.Inbounds {
++		inbounds[inbound] = true
++	}
++	for _, outbound := range options.Outbounds {
++		outbounds[outbound] = true
++	}
++	for _, user := range options.Users {
++		users[user] = true
++	}
++	return &SbStatsService{
++		createdAt: time.Now(),
++		inbounds:  inbounds,
++		outbounds: outbounds,
++		users:     users,
++		counters:  make(map[string]*atomic.Int64),
++	}
++}
++
++func (s *SbStatsService) RoutedConnection(ctx context.Context, conn net.Conn, metadata adapter.InboundContext, matchedRule adapter.Rule, matchOutbound adapter.Outbound) net.Conn {
++	inbound := metadata.Inbound
++	user := metadata.User
++	outbound := matchOutbound.Tag()
++	return s.RoutedConnectionInternal(inbound, outbound, user, conn, true)
++}
++
++func (s *SbStatsService) RoutedConnectionInternal(inbound string, outbound string, user string, conn net.Conn, directIn bool) net.Conn {
++	var readCounter []*atomic.Int64
++	var writeCounter []*atomic.Int64
++	countInbound := inbound != "" && s.inbounds[inbound]
++	countOutbound := outbound != "" && s.outbounds[outbound]
++	countUser := user != "" && s.users[user]
++	if !countInbound && !countOutbound && !countUser {
++		return conn
++	}
++	s.access.Lock()
++	if countInbound {
++		readCounter = append(readCounter, s.loadOrCreateCounter("inbound>>>"+inbound+">>>traffic>>>uplink"))
++		writeCounter = append(writeCounter, s.loadOrCreateCounter("inbound>>>"+inbound+">>>traffic>>>downlink"))
++	}
++	if countOutbound {
++		readCounter = append(readCounter, s.loadOrCreateCounter("outbound>>>"+outbound+">>>traffic>>>uplink"))
++		writeCounter = append(writeCounter, s.loadOrCreateCounter("outbound>>>"+outbound+">>>traffic>>>downlink"))
++	}
++	if countUser {
++		readCounter = append(readCounter, s.loadOrCreateCounter("user>>>"+user+">>>traffic>>>uplink"))
++		writeCounter = append(writeCounter, s.loadOrCreateCounter("user>>>"+user+">>>traffic>>>downlink"))
++	}
++	s.access.Unlock()
++	if directIn {
++		conn = bufio.NewInt64CounterConn(conn, readCounter, writeCounter)
++	} else {
++		conn = bufio.NewInt64CounterConn(conn, writeCounter, readCounter)
++	}
++	return conn
++}
++
++func (s *SbStatsService) RoutedPacketConnection(ctx context.Context, conn N.PacketConn, metadata adapter.InboundContext, matchedRule adapter.Rule, matchOutbound adapter.Outbound) N.PacketConn {
++	inbound := metadata.Inbound
++	user := metadata.User
++	outbound := matchOutbound.Tag()
++	var readCounter []*atomic.Int64
++	var writeCounter []*atomic.Int64
++	countInbound := inbound != "" && s.inbounds[inbound]
++	countOutbound := outbound != "" && s.outbounds[outbound]
++	countUser := user != "" && s.users[user]
++	if !countInbound && !countOutbound && !countUser {
++		return conn
++	}
++	s.access.Lock()
++	if countInbound {
++		readCounter = append(readCounter, s.loadOrCreateCounter("inbound>>>"+inbound+">>>traffic>>>uplink"))
++		writeCounter = append(writeCounter, s.loadOrCreateCounter("inbound>>>"+inbound+">>>traffic>>>downlink"))
++	}
++	if countOutbound {
++		readCounter = append(readCounter, s.loadOrCreateCounter("outbound>>>"+outbound+">>>traffic>>>uplink"))
++		writeCounter = append(writeCounter, s.loadOrCreateCounter("outbound>>>"+outbound+">>>traffic>>>downlink"))
++	}
++	if countUser {
++		readCounter = append(readCounter, s.loadOrCreateCounter("user>>>"+user+">>>traffic>>>uplink"))
++		writeCounter = append(writeCounter, s.loadOrCreateCounter("user>>>"+user+">>>traffic>>>downlink"))
++	}
++	s.access.Unlock()
++	return bufio.NewInt64CounterPacketConn(conn, readCounter, nil, writeCounter, nil)
++}
++
++func (s *SbStatsService) RoutedFlow(ctx context.Context, metadata adapter.InboundContext, matchedRule adapter.Rule, matchOutbound adapter.Outbound) tun.FlowTracker {
++	inbound := metadata.Inbound
++	user := metadata.User
++	outbound := matchOutbound.Tag()
++	var uplinkCounter []*atomic.Int64
++	var downlinkCounter []*atomic.Int64
++	countInbound := inbound != "" && s.inbounds[inbound]
++	countOutbound := outbound != "" && s.outbounds[outbound]
++	countUser := user != "" && s.users[user]
++	if !countInbound && !countOutbound && !countUser {
++		return nil
++	}
++	s.access.Lock()
++	if countInbound {
++		uplinkCounter = append(uplinkCounter, s.loadOrCreateCounter("inbound>>>"+inbound+">>>traffic>>>uplink"))
++		downlinkCounter = append(downlinkCounter, s.loadOrCreateCounter("inbound>>>"+inbound+">>>traffic>>>downlink"))
++	}
++	if countOutbound {
++		uplinkCounter = append(uplinkCounter, s.loadOrCreateCounter("outbound>>>"+outbound+">>>traffic>>>uplink"))
++		downlinkCounter = append(downlinkCounter, s.loadOrCreateCounter("outbound>>>"+outbound+">>>traffic>>>downlink"))
++	}
++	if countUser {
++		uplinkCounter = append(uplinkCounter, s.loadOrCreateCounter("user>>>"+user+">>>traffic>>>uplink"))
++		downlinkCounter = append(downlinkCounter, s.loadOrCreateCounter("user>>>"+user+">>>traffic>>>downlink"))
++	}
++	s.access.Unlock()
++	return &statsFlowTracker{uplinkCounter: uplinkCounter, downlinkCounter: downlinkCounter}
++}
++
++var _ tun.FlowTracker = (*statsFlowTracker)(nil)
++
++type statsFlowTracker struct {
++	uplinkCounter   []*atomic.Int64
++	downlinkCounter []*atomic.Int64
++}
++
++func (t *statsFlowTracker) AttachFlow(handle tun.FlowHandle) {}
++
++func (t *statsFlowTracker) CountForward(n int) {
++	for _, counter := range t.uplinkCounter {
++		counter.Add(int64(n))
++	}
++}
++
++func (t *statsFlowTracker) CountReverse(n int) {
++	for _, counter := range t.downlinkCounter {
++		counter.Add(int64(n))
++	}
++}
++
++func (t *statsFlowTracker) FlowEstablished() {}
++
++func (t *statsFlowTracker) CloseFlow(reason tun.FlowCloseReason) {}
++
++func (s *SbStatsService) GetStats(ctx context.Context, name string, reset bool) (int64, error) {
++	s.access.Lock()
++	counter, loaded := s.counters[name]
++	s.access.Unlock()
++	if !loaded {
++		return 0, E.New(name, " not found.")
++	}
++	var value int64
++	if reset {
++		value = counter.Swap(0)
++	} else {
++		value = counter.Load()
++	}
++	return value, nil
++}
++
++// QueryStats
++
++// GetSysStats
++
++//nolint:staticcheck
++func (s *SbStatsService) loadOrCreateCounter(name string) *atomic.Int64 {
++	counter, loaded := s.counters[name]
++	if loaded {
++		return counter
++	}
++	counter = &atomic.Int64{}
++	s.counters[name] = counter
++	return counter
++}

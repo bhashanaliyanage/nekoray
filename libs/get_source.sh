@@ -9,21 +9,17 @@ pushd ..
 ####
 
 if [ ! -d "sing-box" ]; then
-  git clone --no-checkout https://github.com/MatsuriDayo/sing-box.git
+  git clone --no-checkout https://github.com/SagerNet/sing-box.git
 fi
 pushd sing-box
-git checkout "$COMMIT_SING_BOX"
-
-popd
-
-####
-
-if [ ! -d "sing-quic" ]; then
-  git clone --no-checkout https://github.com/MatsuriDayo/sing-quic.git
+if ! git cat-file -e "$COMMIT_SING_BOX^{commit}" 2>/dev/null; then
+  git fetch https://github.com/SagerNet/sing-box.git "$COMMIT_SING_BOX"
 fi
-pushd sing-quic
-git checkout "$COMMIT_SING_QUIC"
-
+git checkout --detach "$COMMIT_SING_BOX"
+patch="$SRC_ROOT/libs/patches/sing-box-$SING_BOX_VERSION.patch"
+if ! git apply --reverse --check "$patch" 2>/dev/null; then
+  git apply "$patch"
+fi
 popd
 
 ####

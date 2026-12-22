@@ -23,6 +23,5 @@ func main() {
 		return
 	}
 
-	// sing-box
 	boxmain.Main()
 }

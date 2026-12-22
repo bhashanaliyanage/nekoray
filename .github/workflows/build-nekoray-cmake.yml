@@ -33,12 +33,12 @@ jobs:
         uses: actions/cache@v3
         with:
           path: artifacts.tgz
-          key: CommonCache-${{ matrix.cross_os }}-${{ matrix.cross_arch }}-Go1.22.12-${{ hashFiles('libs/*.sh', 'go_status', '*.txt') }}
+          key: CommonCache-${{ matrix.cross_os }}-${{ matrix.cross_arch }}-Go1.26.0-${{ hashFiles('libs/*.sh', 'libs/patches/*.patch', 'go_status', '*.txt') }}
       - name: Install Golang
         if: steps.cache-common.outputs.cache-hit != 'true'
         uses: actions/setup-go@v3
         with:
-          go-version: '1.22.12'
+          go-version: '1.26.0'
       - name: Build golang parts
         if: steps.cache-common.outputs.cache-hit != 'true'
         shell: bash
@@ -187,7 +187,8 @@ jobs:
           cd deployment
           cp -r public_res/* linux64
           ####
-          bash ../libs/package_debian.sh ${{ github.event.inputs.tag }}
+          deb_version="${version_standalone#nekoray-}"
+          bash ../libs/package_debian.sh "${deb_version/-rc./~rc.}"
           mv nekoray.deb $version_standalone-debian-x64.deb
           sudo rm -rf nekoray
       - name: Pack AppImage
@@ -213,5 +214,11 @@ jobs:
           path: deployment
       - name: Release
         if: github.event.inputs.publish != 'y'
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag }}
         run: |
-          ./ghr -delete -t "${{ github.token }}" -n "${{ github.event.inputs.tag }}" "${{ github.event.inputs.tag }}" deployment
+          release_flags=()
+          if [[ "$RELEASE_TAG" == *-rc.* ]]; then
+            release_flags+=(-prerelease)
+          fi
+          ./ghr "${release_flags[@]}" -delete -t "${{ github.token }}" -n "$RELEASE_TAG" "$RELEASE_TAG" deployment
