@@ -53,24 +53,15 @@ sudo pacman -S nekoray-git
 
 ### Repeated DNS authorization prompts with systemd-resolved
 
-When TUN starts as a normal user, systemd-resolved may ask separately for
-permission to set DNS servers, DNS routing domains, and the default DNS route.
-The core's `cap_net_admin` capability does not authorize these D-Bus operations.
+On Linux builds with the bundled DNS setup, TUN requests one administrator
+authorization for the four systemd-resolved changes on the tunnel interface.
+This works without the optional Polkit rule. A core already running as root
+applies the same settings directly. systemd-resolved clears the per-link DNS
+settings when the temporary TUN interface disappears.
 
-To install an optional policy for your current desktop account, run from the
-project directory **without sudo**:
-
-```bash
-bash libs/install_linux_dns_policy.sh
-```
-
-Approve the single installation prompt, then restart the profile. This permits
-only the three DNS operations on `neko-tun`, while your account has an active
-local session. It also permits other processes in that session to perform those
-same operations on `neko-tun`; it does not authorize changes on Wi-Fi or Ethernet.
-The systemd-resolved version must expose the `interface` polkit detail (verified
-with systemd 259). Versions without it retain their normal authorization prompts.
-No application rebuild or polkit restart is needed.
+Older builds make separate requests and may benefit from the optional
+interface-scoped rule on systems where systemd-resolved supplies the
+`interface` Polkit detail.
 
 To remove the policy and restore normal authorization:
 

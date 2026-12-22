@@ -1,0 +1,54 @@
+--- tun_linux.go
++++ tun_linux.go
+@@ -1234,7 +1234,7 @@
+ }
+ 
+ func (t *NativeTun) setSearchDomainForSystemdResolved() error {
+-	ctlPath, err := exec.LookPath("resolvectl")
++	_, err := exec.LookPath("resolvectl")
+ 	if err != nil {
+ 		return nil
+ 	}
+@@ -1242,13 +1242,24 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	go func() {
+-		_ = shell.Exec(ctlPath, "dnsovertls", t.options.Name, "no").Run()
+-		_ = shell.Exec(ctlPath, "domain", t.options.Name, "~.").Run()
+-		_ = shell.Exec(ctlPath, "default-route", t.options.Name, "true").Run()
+-		_ = shell.Exec(ctlPath, append([]string{"dns", t.options.Name}, common.Map(dnsAddress, netip.Addr.String)...)...).Run()
+-	}()
+-	return nil
++	if _, err := os.Stat("/run/systemd/resolve"); os.IsNotExist(err) {
++		return nil
++	}
++	// Run the four per-link operations under one authorization.
++	const configure = `set -eu
++link=$1
++shift
++trap '/usr/bin/resolvectl revert "$link" || true' EXIT
++/usr/bin/resolvectl dnsovertls "$link" no
++/usr/bin/resolvectl domain "$link" '~.'
++/usr/bin/resolvectl default-route "$link" true
++/usr/bin/resolvectl dns "$link" "$@"
++trap - EXIT`
++	args := append([]string{"-c", configure, "nekoray-dns", t.options.Name}, common.Map(dnsAddress, netip.Addr.String)...)
++	if os.Geteuid() == 0 {
++		return shell.Exec("/bin/sh", args...).Run()
++	}
++	return shell.Exec("/usr/bin/pkexec", append([]string{"/bin/sh"}, args...)...).Run()
+ }
+ 
+ func (t *NativeTun) FlushDNSCache() {
+@@ -1265,6 +1276,10 @@
+ }
+ 
+ func (t *NativeTun) unsetSearchDomainForSystemdResolved() {
++	// resolved discards per-link settings when the temporary TUN link closes.
++	if os.Geteuid() != 0 {
++		return
++	}
+ 	ctlPath, err := exec.LookPath("resolvectl")
+ 	if err != nil {
+ 		return
