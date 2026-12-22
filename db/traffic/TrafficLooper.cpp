@@ -69,11 +69,23 @@ namespace NekoGui_traffic {
                 data->downlink_rate = diff->downlink_rate;
             }
         }
-        updated[bypass->tag] = update_stats(bypass);
+        if (updated.find(bypass->tag) == updated.end()) {
+            updated[bypass->tag] = update_stats(bypass);
+        }
         //
         for (const auto &pair: updated) {
+            if (const auto *diff = pair.second) {
+                sessionUpload += diff->uplink;
+                sessionDownload += diff->downlink;
+            }
             delete pair.second;
         }
+    }
+
+    void TrafficLooper::ResetSessionTraffic() {
+        sessionUpload = 0;
+        sessionDownload = 0;
+        bypass->Reset();
     }
 
     void TrafficLooper::Loop() {
@@ -84,26 +96,8 @@ namespace NekoGui_traffic {
             QThread::msleep(sleep_ms);
             if (NekoGui::dataStore->traffic_loop_interval == 0) continue; // user disabled
 
-            // profile start and stop
-            if (!loop_enabled) {
-                // 停止
-                if (looping) {
-                    looping = false;
-                    runOnUiThread([=] {
-                        auto m = GetMainWindow();
-                        m->refresh_status("STOP");
-                    });
-                }
-                continue;
-            } else {
-                // 开始
-                if (!looping) {
-                    looping = true;
-                }
-            }
-
-            // do update
-            loop_mutex.lock();
+            QMutexLocker locker(&loop_mutex);
+            if (!loop_enabled) continue;
 
             UpdateAll();
 
@@ -113,15 +107,15 @@ namespace NekoGui_traffic {
                 conn_list = get_connection_list();
             }
 
-            loop_mutex.unlock();
-
-            // post to UI
+            const auto trafficStatus =
+                QObject::tr("Session: %1↑ %2↓\nProxy: %3\nDirect: %4")
+                    .arg(ReadableSize(sessionUpload), ReadableSize(sessionDownload),
+                         proxy ? proxy->DisplaySpeed() : QString(), bypass->DisplaySpeed());
+            const auto currentItems = items;
             runOnUiThread([=] {
                 auto m = GetMainWindow();
-                if (proxy != nullptr) {
-                    m->refresh_status(QObject::tr("Proxy: %1\nDirect: %2").arg(proxy->DisplaySpeed(), bypass->DisplaySpeed()));
-                }
-                for (const auto &item: items) {
+                m->refresh_status(trafficStatus);
+                for (const auto &item: currentItems) {
                     if (item->id < 0) continue;
                     m->refresh_proxy_list(item->id);
                 }

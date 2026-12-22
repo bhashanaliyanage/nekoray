@@ -417,10 +417,15 @@ void MainWindow::neko_start(int _id) {
             return false;
         }
         //
-        NekoGui_traffic::trafficLooper->proxy = result->outboundStat.get();
-        NekoGui_traffic::trafficLooper->items = result->outboundStats;
-        NekoGui::dataStore->ignoreConnTag = result->ignoreConnTag;
-        NekoGui_traffic::trafficLooper->loop_enabled = true;
+        {
+            auto looper = NekoGui_traffic::trafficLooper;
+            QMutexLocker locker(&looper->loop_mutex);
+            looper->ResetSessionTraffic();
+            NekoGui_traffic::trafficLooper->proxy = result->outboundStat.get();
+            NekoGui_traffic::trafficLooper->items = result->outboundStats;
+            NekoGui::dataStore->ignoreConnTag = result->ignoreConnTag;
+            NekoGui_traffic::trafficLooper->loop_enabled = true;
+        }
 #endif
 
         runOnUiThread(
@@ -520,8 +525,8 @@ void MainWindow::neko_stop(bool crash, bool sem) {
             DS_cores);
 
 #ifndef NKR_NO_GRPC
-        NekoGui_traffic::trafficLooper->loop_enabled = false;
         NekoGui_traffic::trafficLooper->loop_mutex.lock();
+        NekoGui_traffic::trafficLooper->loop_enabled = false;
         if (NekoGui::dataStore->traffic_loop_interval != 0) {
             NekoGui_traffic::trafficLooper->UpdateAll();
             for (const auto &item: NekoGui_traffic::trafficLooper->items) {
@@ -548,7 +553,7 @@ void MainWindow::neko_stop(bool crash, bool sem) {
         running = nullptr;
 
         runOnUiThread([=] {
-            refresh_status();
+            refresh_status("STOP");
             refresh_proxy_list(id);
         });
 

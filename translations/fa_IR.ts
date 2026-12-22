@@ -1862,6 +1862,12 @@ Direct: %2</source>
         <source>Could not download the update.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Session: %1↑ %2↓
+Proxy: %3
+Direct: %4</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Qv2ray::ui::widgets::AutoCompleteTextEdit</name>
