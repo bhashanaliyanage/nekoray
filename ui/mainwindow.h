@@ -194,7 +194,8 @@ private:
 
     static void setup_grpc();
 
-    void speedtest_current_group(int mode, bool test_group);
+    void speedtest_current_group(int mode, bool test_group, int startedProfileId = -1);
+    int pendingStartupUrlTest = -1;
 
     void speedtest_current();
 

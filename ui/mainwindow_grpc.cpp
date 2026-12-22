@@ -62,17 +62,27 @@ void MainWindow::setup_grpc() {
 inline bool speedtesting = false;
 inline QList<QThread *> speedtesting_threads = {};
 
-void MainWindow::speedtest_current_group(int mode, bool test_group) {
+void MainWindow::speedtest_current_group(int mode, bool test_group, int startedProfileId) {
     if (speedtesting) {
+        if (startedProfileId >= 0) {
+            pendingStartupUrlTest = startedProfileId;
+            return;
+        }
         MessageBoxWarning(software_name, QObject::tr("The last speed test did not exit completely, please wait. If it persists, please restart the program."));
         return;
     }
 
-    auto profiles = get_selected_or_group();
-    if (test_group) profiles = NekoGui::profileManager->CurrentGroup()->ProfilesWithOrder();
+    QList<std::shared_ptr<NekoGui::ProxyEntity>> profiles;
+    if (startedProfileId >= 0) {
+        if (NekoGui::dataStore->prepare_exit || NekoGui::dataStore->started_id != startedProfileId) return;
+        auto profile = NekoGui::profileManager->GetProfile(startedProfileId);
+        if (profile) profiles.append(profile);
+    } else {
+        auto group = NekoGui::profileManager->CurrentGroup();
+        if (!group || group->archive) return;
+        profiles = test_group ? group->ProfilesWithOrder() : get_selected_or_group();
+    }
     if (profiles.isEmpty()) return;
-    auto group = NekoGui::profileManager->CurrentGroup();
-    if (group->archive) return;
 
     // menu_stop_testing
     if (mode == 114514) {
@@ -216,7 +226,7 @@ void MainWindow::speedtest_current_group(int mode, bool test_group) {
                         extSem.acquire();
                     }
                     //
-                    if (!rpcOK) return;
+                    if (!rpcOK) continue;
 
                     if (result.error().empty()) {
                         profile->latency = result.ms();
@@ -242,8 +252,13 @@ void MainWindow::speedtest_current_group(int mode, bool test_group) {
         // Control
         lock_return.lock();
         lock_return.unlock();
-        speedtesting = false;
-        MW_show_log(QObject::tr("Speedtest finished."));
+        runOnUiThread([this] {
+            speedtesting = false;
+            MW_show_log(tr("Speedtest finished."));
+            const int profileId = pendingStartupUrlTest;
+            pendingStartupUrlTest = -1;
+            if (profileId >= 0) speedtest_current_group(libcore::UrlTest, false, profileId);
+        });
     });
 #endif
 }
@@ -421,6 +436,9 @@ void MainWindow::neko_start(int _id) {
         runOnUiThread([=] {
             refresh_status();
             refresh_proxy_list(ent->id);
+#ifndef NKR_NO_GRPC
+            speedtest_current_group(libcore::UrlTest, false, ent->id);
+#endif
         });
 
         return true;
